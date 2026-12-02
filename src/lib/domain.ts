@@ -1,6 +1,11 @@
 // Subdomínio por loja: nome.getspoor.tech -> /nome
 export const ROOT_DOMAIN = process.env.ROOT_DOMAIN || "getspoor.tech";
-export const RESERVED = new Set(["app", "www", "menu", "api", "admin", "mail", "smtp", "ftp", "painel", "entrar", "sair", "static", "assets", "cdn", "dev", "staging", "test", "suporte", "ajuda", "blog", "status"]);
+export const RESERVED = new Set(["app", "www", "menu", "api", "admin", "mail", "smtp", "ftp", "painel", "entrar", "sair", "static", "assets", "cdn", "dev", "staging", "test", "suporte", "ajuda", "blog", "status", "contas"]);
+
+/** Endereço do painel de gastos: contas.getspoor.tech abre /admin/gastos. */
+export function isContasHost(host: string | null): boolean {
+  return (host ?? "").toLowerCase().split(":")[0] === `contas.${ROOT_DOMAIN}`;
+}
 
 export function subdomainOf(host: string | null): string | null {
   const h = (host ?? "").toLowerCase().split(":")[0];

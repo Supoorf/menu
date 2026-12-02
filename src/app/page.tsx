@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
-import { foreignHost, subdomainOf } from "@/lib/domain";
+import { redirect } from "next/navigation";
+import { foreignHost, isContasHost, subdomainOf } from "@/lib/domain";
 import { supabase } from "@/lib/supabase";
 import StorePage, { generateMetadata as storeMetadata } from "./[slug]/page";
 
@@ -25,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
+  if (isContasHost((await headers()).get("host"))) redirect("/admin/gastos");
   // nome.getspoor.tech mostra o cardápio da loja "nome".
   const sub = await slugOfRequest();
   if (sub) return <StorePage params={Promise.resolve({ slug: sub })} />;

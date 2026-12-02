@@ -1,10 +1,11 @@
 import { createClient } from "@supabase/supabase-js";
-import { foreignHost, subdomainOf } from "@/lib/domain";
+import { foreignHost, isContasHost, subdomainOf } from "@/lib/domain";
 
 // O Caddy pergunta aqui antes de emitir certificado HTTPS para um subdomínio.
 export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const domain = new URL(req.url).searchParams.get("domain");
+  if (isContasHost(domain)) return new Response("ok");
   const sub = subdomainOf(domain);
   const own = foreignHost(domain);
   if (!sub && !own) return new Response("no", { status: 404 });
