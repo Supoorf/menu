@@ -330,3 +330,22 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .seg-one[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--link)}
 .store[data-add="circle"] .add{border-radius:50%}
 .store[data-layout="grid"] .add,.store[data-layout="large"] .add{right:10px;bottom:10px}
+
+/* menu ≡ no celular */
+.side{position:relative}
+.burger{position:absolute;top:10px;right:max(12px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:12px;background:transparent;border:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
+.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--fg);transition:transform .2s,opacity .2s}
+.burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.side-menu{display:none;flex-direction:column;gap:10px}
+.side-menu[data-open="true"]{display:flex;padding-bottom:6px}
+.side-menu .side-nav{flex-direction:column;overflow:visible;margin-top:4px}
+.side-menu[data-open="true"] .side-foot{display:flex;margin-top:6px}
+@media(min-width:860px){
+  .burger{display:none}
+  .side-menu{display:flex;flex:1;min-height:0}
+  .side-menu .side-nav{margin-top:8px}
+  .side-menu .side-foot{display:flex}
+}
+.shell{grid-template-rows:auto 1fr}@media(min-width:860px){.shell{grid-template-rows:none}}
