@@ -364,3 +364,21 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .eta .clock{flex:none}
 .eta-open{color:#22c55e}
 .store[data-header="center"] .eta{justify-content:center}
+
+/* informações na página de entrada */
+.auth.app-theme{align-items:start;padding-block:40px 56px}
+.auth-wrap{width:100%;max-width:760px;margin-inline:auto}
+.auth-info{margin-top:44px;padding-top:30px;border-top:1px solid var(--line)}
+.auth-info h2{margin:0 0 18px;text-align:center;font-family:Cinzel,serif;letter-spacing:.14em;text-transform:uppercase;font-size:15px;font-weight:600;color:#f2ecee}
+.auth-steps{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.auth-steps li{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(18,16,18,.7)}
+.auth-steps b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-fg);font-size:14px}
+.auth-steps span{display:flex;flex-direction:column;min-width:0}
+.auth-steps small{color:var(--muted);font-size:12px}
+.auth-features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.auth-features article{padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(18,16,18,.7)}
+.auth-features h3{margin:0 0 4px;font-size:14px;color:#f2ecee}
+.auth-features p{margin:0;font-size:13px;line-height:1.45;color:var(--muted)}
+.auth-foot{margin:22px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.auth .auth-form{max-width:420px;margin-inline:auto}
+.auth .matrix-list{max-width:420px;margin-inline:auto}
