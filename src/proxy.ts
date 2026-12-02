@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // Renova a sessão do lojista e protege /painel.
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (!path.startsWith("/painel") && path !== "/entrar") return NextResponse.next();
+  if (!path.startsWith("/painel") && !path.startsWith("/admin") && path !== "/entrar") return NextResponse.next();
   let response = NextResponse.next({ request });
   const sb = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     cookies: {
@@ -21,4 +21,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/painel/:path*", "/entrar"] };
+export const config = { matcher: ["/painel/:path*", "/admin", "/entrar"] };
