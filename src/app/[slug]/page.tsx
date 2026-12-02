@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import type { Category, Option, OptionGroup, Product, Store, Zone } from "@/lib/types";
+import { readTheme, themeCss } from "@/lib/theme";
 import Menu, { type PublicProduct } from "./menu";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -43,5 +44,6 @@ export default async function Page({ params }: Props) {
   }));
   const { owner_id: _owner, ...publicStore } = store;
   void _owner;
-  return <Menu store={publicStore} categories={(cats.data ?? []) as Category[]} products={products} zones={((zones.data ?? []) as Zone[]).map((z) => ({ ...z, fee: Number(z.fee) }))} />;
+  const css = themeCss(readTheme(store.theme));
+  return <>{css && <style>{css}</style>}<Menu store={publicStore} categories={(cats.data ?? []) as Category[]} products={products} zones={((zones.data ?? []) as Zone[]).map((z) => ({ ...z, fee: Number(z.fee) }))} /></>;
 }

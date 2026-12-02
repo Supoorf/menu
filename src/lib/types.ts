@@ -1,7 +1,7 @@
 export type Hours = Record<string, { open: string; close: string } | null>;
 export type Store = {
   id: string; owner_id: string; slug: string; name: string; whatsapp: string; instagram: string; logo_url: string; cover_url: string;
-  open_text: string; info: string[]; payments: string[]; service_types: string[]; hours: Hours; min_order: number; accepting_orders: boolean; suspended: boolean; custom_domain: string | null; domain_verified: boolean;
+  open_text: string; info: string[]; payments: string[]; service_types: string[]; hours: Hours; min_order: number; accepting_orders: boolean; suspended: boolean; custom_domain: string | null; domain_verified: boolean; theme: Record<string, unknown>;
 };
 export type Category = { id: string; store_id: string; name: string; position: number };
 export type Product = { id: string; store_id: string; category_id: string | null; name: string; description: string; price: number; image_url: string; active: boolean; position: number };

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { resolve4 } from "node:dns/promises";
+import { HEX } from "@/lib/theme";
 import { DOMAIN_RE, RESERVED, ROOT_DOMAIN, SERVER_IP } from "@/lib/domain";
 import type { Hours, OrderStatus } from "@/lib/types";
 
@@ -243,4 +244,15 @@ export async function verifyDomain(_: Result): Promise<Result> {
   if (!data) return { error: "Não foi possível confirmar agora (o domínio pode já estar em uso por outra loja)." };
   revalidatePath("/painel/configuracoes");
   return { ok: "Domínio verificado! O certificado HTTPS é criado no primeiro acesso." };
+}
+
+/* ---------- aparência ---------- */
+export async function saveTheme(_: Result, f: FormData): Promise<Result> {
+  const { sb, store } = await requireStore();
+  const mode = text(f, "mode"), font = text(f, "font"), accent = text(f, "accent").toLowerCase();
+  if (!["dark", "light", "auto"].includes(mode) || !["modern", "classic", "clean"].includes(font) || (accent && !HEX.test(accent))) return { error: "Escolha opções válidas." };
+  const { error } = await sb.from("stores").update({ theme: { mode, font, ...(accent ? { accent } : {}) } }).eq("id", store.id);
+  if (error) return { error: "Não foi possível salvar." };
+  revalidatePath(`/${store.slug}`); revalidatePath("/painel/aparencia");
+  return { ok: "Aparência salva. Já está no ar no seu cardápio." };
 }
