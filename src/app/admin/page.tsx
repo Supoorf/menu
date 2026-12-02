@@ -6,7 +6,8 @@ import { sair } from "../entrar/actions";
 import { adminStyle } from "@/app/admin/theme";
 import { AdminNav } from "./nav";
 import { AForm } from "./form";
-import { deleteInvite, inviteStore, resolveReport, setNotice, setSuspended } from "./actions";
+import { deleteInvite, inviteStore, resolveReport, saveBillingMsg, setNotice, setSuspended } from "./actions";
+import { renderMsg, waLink } from "./cobranca";
 
 export const metadata: Metadata = { title: "Administração", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -22,7 +23,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (!u.user) redirect("/entrar");
   const { data: ok } = await sb.rpc("is_admin");
   if (!ok) notFound();
-  const [o, r, iv, rec, nt, ct] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_reports"), sb.rpc("admin_invites"), sb.rpc("admin_month_received"), sb.rpc("admin_notice"), sb.rpc("admin_billing_contacts")]);
+  const [o, r, iv, rec, nt, ct, bm] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_reports"), sb.rpc("admin_invites"), sb.rpc("admin_month_received"), sb.rpc("admin_notice"), sb.rpc("admin_billing_contacts"), sb.rpc("admin_billing_msg")]);
+  const billingMsg = typeof bm.data === "string" ? bm.data : "";
   const contacts = new Map(((ct.data ?? []) as { store_id: string; whatsapp: string }[]).map((c) => [c.store_id, c.whatsapp]));
   const notice = ((nt.data ?? []) as { message: string; active: boolean }[])[0] ?? { message: "", active: false };
   const invites = (iv.data ?? []) as Inv[];
@@ -44,12 +46,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     if (f === "suspensas") return x.suspended;
     return true;
   });
-  const wa = (x: Row, late: boolean) => {
-    const num = (contacts.get(x.id) ?? "").replace(/\D/g, "");
-    if (!num) return null;
-    const txt = late ? `Olá! O plano da loja ${x.name} venceu em ${new Date(`${x.paid_until}T12:00:00-03:00`).toLocaleDateString("pt-BR")}. Posso te ajudar a regularizar?` : `Olá! O plano da loja ${x.name} vence em ${new Date(`${x.paid_until}T12:00:00-03:00`).toLocaleDateString("pt-BR")}. Posso te passar os dados para renovar?`;
-    return `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
-  };
+  const wa = (x: Row) => waLink(contacts.get(x.id), renderMsg(billingMsg, { loja: x.name, valor: Number(x.price ?? 0), vencimento: x.paid_until }));
   const fmtDate = (d: string) => new Date(`${d}T12:00:00-03:00`).toLocaleDateString("pt-BR");
   return (
     <main className="app-theme admin-page" style={await adminStyle(sb)}><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
@@ -67,8 +64,14 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <section className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>Cobrança</h2>
         {overdue.length + soon.length === 0 && <p className="muted">Nenhuma loja vencida ou vencendo nos próximos 7 dias.</p>}
-        {overdue.map((x) => <div key={x.id} className="bill-row"><span><span className="badge rejected">Vencida</span> <b>{x.name}</b> <span className="muted">· venceu em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><span style={{ display: "flex", gap: 6 }}>{wa(x, true) && <a className="btn ghost sm" href={wa(x, true)!} target="_blank" rel="noopener">Cobrar no WhatsApp</a>}<a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></span></div>)}
-        {soon.map((x) => <div key={x.id} className="bill-row"><span><span className="badge pending">Vence em breve</span> <b>{x.name}</b> <span className="muted">· vence em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><span style={{ display: "flex", gap: 6 }}>{wa(x, false) && <a className="btn ghost sm" href={wa(x, false)!} target="_blank" rel="noopener">Avisar no WhatsApp</a>}<a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></span></div>)}
+        {overdue.map((x) => <div key={x.id} className="bill-row"><span><span className="badge rejected">Vencida</span> <b>{x.name}</b> <span className="muted">· venceu em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><span style={{ display: "flex", gap: 6 }}>{wa(x) && <a className="btn ghost sm" href={wa(x)!} target="_blank" rel="noopener">Cobrar no WhatsApp</a>}<a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></span></div>)}
+        {soon.map((x) => <div key={x.id} className="bill-row"><span><span className="badge pending">Vence em breve</span> <b>{x.name}</b> <span className="muted">· vence em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><span style={{ display: "flex", gap: 6 }}>{wa(x) && <a className="btn ghost sm" href={wa(x)!} target="_blank" rel="noopener">Avisar no WhatsApp</a>}<a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></span></div>)}
+        <details className="adv" style={{ marginTop: 14 }}><summary>Mensagem de cobrança (WhatsApp)</summary>
+          <p className="muted">Use {"{loja}"}, {"{valor}"} e {"{vencimento}"}. Coloque aqui também sua chave Pix ou os dados para pagamento. Vazio usa a mensagem padrão.</p>
+          <AForm action={saveBillingMsg} submit="Salvar mensagem">
+            <div className="field"><label htmlFor="bmsg">Texto<textarea id="bmsg" name="msg" rows={4} maxLength={600} defaultValue={billingMsg} placeholder="Olá! O plano da loja {loja} ({valor}) vence em {vencimento}. Pix: ..." /></label></div>
+          </AForm>
+        </details>
       </section>
 
       <section className="card" style={{ marginBottom: 16 }}>
@@ -118,7 +121,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
                 <td>{s.plan ?? "—"}{Number(s.price) > 0 ? ` · ${money(Number(s.price))}` : ""}</td>
                 <td>{s.paid_until ? new Date(`${s.paid_until}T12:00:00-03:00`).toLocaleDateString("pt-BR") : "sem prazo"}{s.paid_until && s.paid_until < new Date().toISOString().slice(0, 10) ? " · vencido" : ""}</td>
                 <td>{s.orders}</td><td>{s.orders_30d}</td><td>{s.open_reports}</td>
-                <td style={{ whiteSpace: "nowrap" }}><a className="btn ghost sm" href={`/admin/lojas/${s.id}`}>Gerenciar</a> <form action={setSuspended} style={{ display: "inline" }}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="value" value={s.suspended ? "0" : "1"} /><button className={`btn sm ${s.suspended ? "" : "danger"}`}>{s.suspended ? "Reativar" : "Suspender"}</button></form></td>
+                <td style={{ whiteSpace: "nowrap" }}><a className="btn ghost sm" href={`/admin/lojas/${s.id}`}>Gerenciar</a> {wa(s) && <a className="btn ghost sm" href={wa(s)!} target="_blank" rel="noopener">Cobrar</a>} <form action={setSuspended} style={{ display: "inline" }}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="value" value={s.suspended ? "0" : "1"} /><button className={`btn sm ${s.suspended ? "" : "danger"}`}>{s.suspended ? "Reativar" : "Suspender"}</button></form></td>
               </tr>
             ))}
             {!shown.length && <tr><td colSpan={8} className="muted">Nenhuma loja encontrada.</td></tr>}

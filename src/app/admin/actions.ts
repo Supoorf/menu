@@ -82,3 +82,9 @@ export async function saveAdminTheme(_: R, f: FormData): Promise<R> {
   revalidatePath("/admin", "layout");
   return error ? { error: "Escolha opções válidas." } : { ok: "Aparência salva." };
 }
+
+export async function saveBillingMsg(_: R, f: FormData): Promise<R> {
+  const { error } = await (await supabase()).rpc("admin_set_billing_msg", { p_msg: v(f, "msg").slice(0, 600) });
+  revalidatePath("/admin", "layout");
+  return error ? { error: "Não foi possível salvar a mensagem." } : { ok: "Mensagem de cobrança salva." };
+}

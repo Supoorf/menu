@@ -7,6 +7,7 @@ import { adminStyle } from "@/app/admin/theme";
 import { AdminNav } from "../../nav";
 import { AForm } from "../../form";
 import { addPayment, setBilling, setSuspended } from "../../actions";
+import { renderMsg, waLink } from "../../cobranca";
 
 export const metadata: Metadata = { title: "Loja · Administração", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -33,6 +34,8 @@ export default async function Loja({ params }: { params: Promise<{ id: string }>
   const d = data as Detail | null;
   if (!d?.store) notFound();
   const b = d.billing;
+  const { data: bm } = await sb.rpc("admin_billing_msg");
+  const chargeUrl = waLink(d.store.whatsapp, renderMsg(typeof bm === "string" ? bm : "", { loja: d.store.name, valor: Number(b?.price ?? 0), vencimento: b?.paid_until ?? null }));
   const { data: pay } = await sb.rpc("admin_payments", { p_store: id });
   const payments = (pay ?? []) as { paid_at: string; amount: number; months: number; note: string; created_by: string }[];
   return (
@@ -53,7 +56,8 @@ export default async function Loja({ params }: { params: Promise<{ id: string }>
           </div>
           <p className="muted">Deixe a data em branco para não ter vencimento. Passando da data, o cardápio sai do ar e não recebe pedidos.</p>
         </AForm>
-        <div style={{ marginTop: 12 }}>
+        <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {chargeUrl && <a className="btn ghost sm" href={chargeUrl} target="_blank" rel="noopener">Cobrar no WhatsApp</a>}
           <form action={setSuspended}><input type="hidden" name="id" value={id} /><input type="hidden" name="value" value={d.store.suspended ? "0" : "1"} /><button className={`btn sm ${d.store.suspended ? "" : "danger"}`}>{d.store.suspended ? "Reativar loja" : "Suspender loja"}</button></form>
         </div>
       </section>
