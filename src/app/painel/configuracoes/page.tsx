@@ -2,7 +2,8 @@ import { requireStore } from "@/lib/store";
 import { DAYS, money } from "@/lib/format";
 import type { Zone } from "@/lib/types";
 import { ActionForm } from "../action-form";
-import { addZone, deleteZone, saveStore } from "../actions";
+import { CNAME_TARGET, SERVER_IP } from "@/lib/domain";
+import { addZone, saveDomain, verifyDomain, deleteZone, saveStore } from "../actions";
 
 export default async function Configuracoes() {
   const { sb, store } = await requireStore(true);
@@ -64,6 +65,34 @@ export default async function Configuracoes() {
             {zones.map((z) => <form key={z.id} action={deleteZone} className="tag">{z.name} · {money(z.fee)}<input type="hidden" name="id" value={z.id} /><button aria-label={`Excluir ${z.name}`}>✕</button></form>)}
             {!zones.length && <span className="muted">Nenhum bairro cadastrado.</span>}
           </div>
+        </section>
+      )}
+      {store && (
+        <section className="card" style={{ marginTop: 16 }}>
+          <h2 style={{ marginTop: 0 }}>Domínio próprio</h2>
+          <p className="muted">Use o seu endereço, como <b>cardapio.minhaloja.com.br</b>, em vez de {store.slug}.getspoor.tech.</p>
+          <ActionForm action={saveDomain} submit="Salvar domínio">
+            <div className="field"><label htmlFor="dom">Domínio<input id="dom" name="domain" defaultValue={store.custom_domain ?? ""} placeholder="cardapio.minhaloja.com.br" /></label></div>
+          </ActionForm>
+          {store.custom_domain && (
+            <div style={{ marginTop: 16 }}>
+              <p>{store.domain_verified ? <b className="ok">Verificado e ativo</b> : <b>Aguardando apontamento do DNS</b>}</p>
+              {!store.domain_verified && (
+                <>
+                  <p className="muted">No site onde você registrou o domínio, crie um destes registros:</p>
+                  <table className="table">
+                    <thead><tr><th>Tipo</th><th>Nome</th><th>Valor</th></tr></thead>
+                    <tbody>
+                      <tr><td>CNAME</td><td>{store.custom_domain.split(".").slice(0, -2).join(".") || "@"}</td><td>{CNAME_TARGET}</td></tr>
+                      <tr><td>A (domínio raiz)</td><td>@</td><td>{SERVER_IP}</td></tr>
+                    </tbody>
+                  </table>
+                  <p className="muted">Use o CNAME para subdomínios (como cardapio.minhaloja.com.br) e o A para o domínio raiz. Se usar Cloudflare, deixe o proxy desligado (nuvem cinza). Depois de criar, clique em Verificar.</p>
+                  <ActionForm action={verifyDomain} submit="Verificar agora"><span /></ActionForm>
+                </>
+              )}
+            </div>
+          )}
         </section>
       )}
     </div>

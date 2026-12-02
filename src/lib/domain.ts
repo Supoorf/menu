@@ -9,3 +9,14 @@ export function subdomainOf(host: string | null): string | null {
   if (!/^[a-z0-9-]{2,40}$/.test(sub) || RESERVED.has(sub)) return null;
   return sub;
 }
+
+export const SERVER_IP = process.env.SERVER_IP || "189.24.39.166";
+export const CNAME_TARGET = `lojas.${ROOT_DOMAIN}`;
+export const DOMAIN_RE = /^([a-z0-9-]+\.)+[a-z]{2,}$/;
+
+/** Domínio próprio (não é nosso): host sem porta, ou null. */
+export function foreignHost(host: string | null): string | null {
+  const h = (host ?? "").toLowerCase().split(":")[0];
+  if (!h || h === "localhost" || h === ROOT_DOMAIN || h.endsWith(`.${ROOT_DOMAIN}`) || !DOMAIN_RE.test(h)) return null;
+  return h;
+}

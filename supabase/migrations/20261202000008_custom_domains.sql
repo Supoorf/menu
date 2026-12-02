@@ -1,0 +1,6 @@
+-- Aplicada no projeto Cardapio (migrations "custom_domains" e "confirm_domain_reset_flag").
+--  stores.custom_domain / domain_verified (único entre os verificados)
+--  app_secrets: hash do segredo usado pelo servidor para confirmar domínios
+--  guard_domain (gatilho): o dono troca o domínio mas não consegue marcar como verificado
+--  confirm_domain(store, segredo): só confirma com o segredo certo e o dono logado
+--  store_by_domain(host): descobre a loja de um domínio verificado (usada pelo app e pelo certificado HTTPS)

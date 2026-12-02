@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
-import { RESERVED } from "@/lib/domain";
+import { resolve4 } from "node:dns/promises";
+import { DOMAIN_RE, RESERVED, ROOT_DOMAIN, SERVER_IP } from "@/lib/domain";
 import type { Hours, OrderStatus } from "@/lib/types";
 
 export type Result = { error?: string; ok?: string } | null;
@@ -220,4 +221,26 @@ export async function reportToAdmin(_: Result, f: FormData): Promise<Result> {
   if (error.message.includes("invalid_message")) return { error: "Descreva o problema (de 5 a 600 caracteres)." };
   if (error.message.includes("too_many")) return { error: "Muitos envios seguidos. Tente mais tarde." };
   return { error: "Não foi possível enviar agora." };
+}
+
+/* ---------- domínio próprio ---------- */
+export async function saveDomain(_: Result, f: FormData): Promise<Result> {
+  const { sb, store } = await requireStore();
+  const d = text(f, "domain").toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  if (d && (!DOMAIN_RE.test(d) || d === ROOT_DOMAIN || d.endsWith(`.${ROOT_DOMAIN}`))) return { error: "Digite um domínio seu, como cardapio.minhaloja.com.br." };
+  const { error } = await sb.from("stores").update({ custom_domain: d || null }).eq("id", store.id);
+  if (error) return { error: "Não foi possível salvar o domínio." };
+  revalidatePath("/painel/configuracoes");
+  return { ok: d ? "Domínio salvo. Agora aponte o DNS e clique em Verificar." : "Domínio removido." };
+}
+export async function verifyDomain(_: Result): Promise<Result> {
+  const { sb, store } = await requireStore();
+  if (!store.custom_domain) return { error: "Salve o domínio primeiro." };
+  let ips: string[] = [];
+  try { ips = await resolve4(store.custom_domain); } catch { /* ainda sem registro */ }
+  if (!ips.includes(SERVER_IP)) return { error: ips.length ? `O domínio aponta para ${ips.join(", ")}, e deveria apontar para ${SERVER_IP}.` : "Ainda não encontramos o apontamento. O DNS pode levar de alguns minutos a horas." };
+  const { data } = await sb.rpc("confirm_domain", { p_store: store.id, p_secret: process.env.DOMAIN_SECRET ?? "" });
+  if (!data) return { error: "Não foi possível confirmar agora (o domínio pode já estar em uso por outra loja)." };
+  revalidatePath("/painel/configuracoes");
+  return { ok: "Domínio verificado! O certificado HTTPS é criado no primeiro acesso." };
 }
