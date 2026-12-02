@@ -12,6 +12,8 @@ type PublicStore = Omit<Store, "owner_id">;
 
 const Pic = ({ src, label }: { src: string; label: string }) => (src ? <img src={src} alt="" /> : <>{initials(label)}</>);
 const KEY = "cardapio-cliente";
+/** Por enquanto o fechamento só pede nome, WhatsApp e (opcional) endereço. Mude para true para voltar Pagamento e Observações. */
+const SHOW_PAY = false;
 
 export default function Menu({ store, categories, products, zones }: { store: PublicStore; categories: Category[]; products: PublicProduct[]; zones: Zone[] }) {
   const [cat, setCat] = useState("all");
@@ -154,7 +156,7 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
   onDone: (r: PlaceResult & { ok: true; pendingAddress?: boolean }) => void;
 }) {
   const [showAddr, setShowAddr] = useState(false);
-  const [f, setF] = useState({ name: "", phone: "", address: "", zone: "", pay: store.payments[0] ?? "", change: "", notes: "", coupon: "" });
+  const [f, setF] = useState({ name: "", phone: "", address: "", zone: "", pay: SHOW_PAY ? (store.payments[0] ?? "") : "", change: "", notes: "", coupon: "" });
   const [type, setType] = useState<"delivery" | "pickup">(store.service_types.includes("delivery") ? "delivery" : "pickup");
   const [disc, setDisc] = useState<{ code: string; amount: number } | null>(null);
   const [couponMsg, setCouponMsg] = useState("");
@@ -228,10 +230,10 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
             )}
           </>
         )}
-        {store.payments.length > 0 && <div className="field"><label htmlFor="pay">Pagamento</label>
+        {SHOW_PAY && store.payments.length > 0 && <div className="field"><label htmlFor="pay">Pagamento</label>
           <select id="pay" value={f.pay} onChange={(e) => setF({ ...f, pay: e.target.value })}>{store.payments.map((p) => <option key={p}>{p}</option>)}</select></div>}
         {cash && <div className="field"><label htmlFor="change">Troco para quanto? (opcional)</label><input id="change" inputMode="decimal" value={f.change} onChange={(e) => setF({ ...f, change: e.target.value })} placeholder="Ex.: 100" /></div>}
-        <div className="field"><label htmlFor="obs">Observações do pedido</label><textarea id="obs" rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>
+        {SHOW_PAY && <div className="field"><label htmlFor="obs">Observações do pedido</label><textarea id="obs" rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>}
         <div className="field"><label htmlFor="coupon">Cupom de desconto</label>
           <div className="inline"><input id="coupon" style={{ flex: 1 }} value={f.coupon} onChange={(e) => setF({ ...f, coupon: e.target.value })} /><button type="button" className="btn ghost" onClick={applyCoupon}>Aplicar</button></div>
           {couponMsg && <span className={disc ? "ok" : "err"} role="status">{couponMsg}</span>}</div>
