@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { resolve4 } from "node:dns/promises";
-import { FONT_KEYS, HEX } from "@/lib/theme";
+import { CORNERS, FONT_KEYS, HEADERS, HEX, LAYOUTS } from "@/lib/theme";
 import { DOMAIN_RE, RESERVED, ROOT_DOMAIN, SERVER_IP } from "@/lib/domain";
 import type { Hours, OrderStatus } from "@/lib/types";
 
@@ -250,8 +250,9 @@ export async function verifyDomain(_: Result): Promise<Result> {
 export async function saveTheme(_: Result, f: FormData): Promise<Result> {
   const { sb, store } = await requireStore();
   const mode = text(f, "mode"), font = text(f, "font"), accent = text(f, "accent").toLowerCase(), panel = text(f, "panel").toLowerCase();
-  if (!["dark", "light", "auto"].includes(mode) || !(FONT_KEYS as string[]).includes(font) || (accent && !HEX.test(accent)) || (panel && !HEX.test(panel))) return { error: "Escolha opções válidas." };
-  const { error } = await sb.from("stores").update({ theme: { mode, font, ...(accent ? { accent } : {}), ...(panel ? { panel } : {}) } }).eq("id", store.id);
+  const layout = text(f, "layout"), header = text(f, "header"), corners = text(f, "corners");
+  if (!["dark", "light", "auto"].includes(mode) || !(FONT_KEYS as string[]).includes(font) || (accent && !HEX.test(accent)) || (panel && !HEX.test(panel)) || !(layout in LAYOUTS) || !(header in HEADERS) || !(corners in CORNERS)) return { error: "Escolha opções válidas." };
+  const { error } = await sb.from("stores").update({ theme: { mode, font, layout, header, corners, ...(accent ? { accent } : {}), ...(panel ? { panel } : {}) } }).eq("id", store.id);
   if (error) return { error: "Não foi possível salvar." };
   revalidatePath(`/${store.slug}`); revalidatePath("/painel", "layout");
   return { ok: "Aparência salva. Já está no ar no seu cardápio." };

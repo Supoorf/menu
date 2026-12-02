@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { initials, isOpenNow, money } from "@/lib/format";
+import { readTheme } from "@/lib/theme";
 import type { Category, Product, Store, Zone } from "@/lib/types";
 import { placeOrder, quoteCoupon, reportStore, type PlaceResult } from "./actions";
 
@@ -45,8 +46,9 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
     else add({ productId: p.id, name: p.name, unit: p.price, qty: 1, options: [], notes: "" });
   };
 
+  const theme = readTheme(store.theme);
   return (
-    <>
+    <div className="store" data-layout={theme.layout} data-header={theme.header} data-corners={theme.corners}>
       <div className="cover" style={store.cover_url ? { backgroundImage: `url("${store.cover_url}")` } : undefined} />
       <div className="wrap">
         <div className="head">
@@ -99,7 +101,7 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
       {picking && <Picker product={picking} onClose={() => setPicking(null)} onAdd={(l) => { add(l); setPicking(null); }} />}
       {cartOpen && <Checkout slug={store.slug} store={store} zones={zones} lines={lines} subtotal={subtotal} bump={bump} onClose={() => setCartOpen(false)} onDone={(r) => { setDone(r); setLines([]); setCartOpen(false); }} />}
       {done && <Done store={store} result={done} onClose={() => setDone(null)} />}
-    </>
+    </div>
   );
 }
 

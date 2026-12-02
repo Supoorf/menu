@@ -1,5 +1,16 @@
 // Aparência por loja: modo, cor de destaque e fonte dos títulos.
-export type Theme = { mode?: "dark" | "light" | "auto"; accent?: string; font?: FontKey; panel?: string };
+export type Theme = { mode?: "dark" | "light" | "auto"; accent?: string; font?: FontKey; panel?: string; layout?: Layout; header?: HeaderStyle; corners?: Corners };
+export type Layout = "list" | "grid" | "large" | "compact";
+export type HeaderStyle = "left" | "center";
+export type Corners = "soft" | "square" | "round";
+export const LAYOUTS: Record<Layout, { label: string; hint: string }> = {
+  list: { label: "Lista", hint: "foto ao lado, a mais clássica" },
+  grid: { label: "Grade", hint: "duas colunas com foto em cima" },
+  large: { label: "Vitrine", hint: "foto grande, um produto por vez" },
+  compact: { label: "Compacto", hint: "sem fotos, ideal para serviços" },
+};
+export const HEADERS: Record<HeaderStyle, string> = { left: "Alinhado à esquerda", center: "Centralizado" };
+export const CORNERS: Record<Corners, string> = { square: "Retos", soft: "Suaves", round: "Bem redondos" };
 
 export const PRESETS: { name: string; color: string }[] = [
   { name: "Amarelo", color: "#ffc800" }, { name: "Laranja", color: "#ff7a1a" }, { name: "Vermelho", color: "#e5383b" },
@@ -55,6 +66,9 @@ export function readTheme(raw: unknown): Theme {
   return {
     mode: t.mode === "dark" || t.mode === "light" || t.mode === "auto" ? t.mode : "auto",
     accent: typeof t.accent === "string" && HEX.test(t.accent) ? t.accent.toLowerCase() : undefined,
+    layout: typeof t.layout === "string" && t.layout in LAYOUTS ? (t.layout as Layout) : "list",
+    header: t.header === "center" ? "center" : "left",
+    corners: t.corners === "square" || t.corners === "round" ? t.corners : "soft",
     panel: typeof t.panel === "string" && HEX.test(t.panel) ? t.panel.toLowerCase() : undefined,
     font: typeof t.font === "string" && t.font in FONTS ? (t.font as FontKey) : "modern",
   };
