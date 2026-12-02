@@ -250,9 +250,10 @@ export async function verifyDomain(_: Result): Promise<Result> {
 export async function saveTheme(_: Result, f: FormData): Promise<Result> {
   const { sb, store } = await requireStore();
   const mode = text(f, "mode"), font = text(f, "font"), accent = text(f, "accent").toLowerCase();
+  const addStyle = text(f, "addStyle"), addColor = text(f, "addColor").toLowerCase();
   const layout = text(f, "layout"), header = text(f, "header"), corners = text(f, "corners");
-  if (!["dark", "light", "auto"].includes(mode) || !(FONT_KEYS as string[]).includes(font) || (accent && !HEX.test(accent)) || !(layout in LAYOUTS) || !(header in HEADERS) || !(corners in CORNERS)) return { error: "Escolha opções válidas." };
-  const { error } = await sb.from("stores").update({ theme: { ...((store.theme as object | null) ?? {}), mode, font, layout, header, corners, ...(accent ? { accent } : {}) } }).eq("id", store.id);
+  if (!["dark", "light", "auto"].includes(mode) || !(FONT_KEYS as string[]).includes(font) || (accent && !HEX.test(accent)) || !["circle", "square"].includes(addStyle) || (addColor && !HEX.test(addColor)) || !(layout in LAYOUTS) || !(header in HEADERS) || !(corners in CORNERS)) return { error: "Escolha opções válidas." };
+  const { error } = await sb.from("stores").update({ theme: { ...((store.theme as object | null) ?? {}), mode, font, layout, header, corners, addStyle, addColor: addColor || null, ...(accent ? { accent } : {}) } }).eq("id", store.id);
   if (error) return { error: "Não foi possível salvar." };
   revalidatePath(`/${store.slug}`); revalidatePath("/painel", "layout");
   return { ok: "Aparência salva. Já está no ar no seu cardápio." };

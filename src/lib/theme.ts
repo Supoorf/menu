@@ -1,5 +1,5 @@
 // Aparência por loja: modo, cor de destaque e fonte dos títulos.
-export type Theme = { mode?: "dark" | "light" | "auto"; accent?: string; font?: FontKey; panel?: string; panelBg?: PanelBg; layout?: Layout; header?: HeaderStyle; corners?: Corners };
+export type Theme = { mode?: "dark" | "light" | "auto"; accent?: string; font?: FontKey; panel?: string; panelBg?: PanelBg; addStyle?: "circle" | "square"; addColor?: string; layout?: Layout; header?: HeaderStyle; corners?: Corners };
 export type Layout = "list" | "grid" | "large" | "compact";
 export type HeaderStyle = "left" | "center";
 export type Corners = "soft" | "square" | "round";
@@ -69,6 +69,8 @@ export function readTheme(raw: unknown): Theme {
     layout: typeof t.layout === "string" && t.layout in LAYOUTS ? (t.layout as Layout) : "list",
     header: t.header === "center" ? "center" : "left",
     corners: t.corners === "square" || t.corners === "round" ? t.corners : "soft",
+    addStyle: t.addStyle === "square" ? "square" : "circle",
+    addColor: typeof t.addColor === "string" && HEX.test(t.addColor) ? t.addColor.toLowerCase() : undefined,
     panelBg: t.panelBg === "graphite" || t.panelBg === "night" ? t.panelBg : "black",
     panel: typeof t.panel === "string" && HEX.test(t.panel) ? t.panel.toLowerCase() : undefined,
     font: typeof t.font === "string" && t.font in FONTS ? (t.font as FontKey) : "modern",
@@ -116,4 +118,9 @@ export function panelVars(color?: string, bgKey?: string): Record<string, string
   const b = PANEL_BGS[(bgKey as PanelBg) in PANEL_BGS ? (bgKey as PanelBg) : "black"];
   const c = color && HEX.test(color) ? color : DEFAULT_PANEL;
   return { "--bg": b.bg, "--surface": b.surface, "--line": b.line, "--accent": c, "--accent-fg": onColor(c), "--accent-soft": `color-mix(in srgb, ${c} 20%, #000)`, "--link": `color-mix(in srgb, ${c} 55%, #fff)` };
+}
+
+/** Estilo inline do botão de adicionar (+): cor própria opcional. */
+export function addVars(t: Theme): Record<string, string> {
+  return t.addColor ? { "--add-bg": t.addColor, "--add-fg": onColor(t.addColor) } : {};
 }

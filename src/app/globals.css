@@ -43,7 +43,7 @@ h2.cat{font-family:var(--font-display);font-size:19px;margin:22px 0 10px}
 .price{font-weight:700;font-variant-numeric:tabular-nums;margin-top:8px}
 .thumb{width:132px;align-self:stretch;min-height:132px;flex:none;border-radius:0 13px 13px 0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:30px;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover}
-.add{position:absolute;right:-6px;bottom:-6px;width:42px;height:42px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center}
+.add{position:absolute;right:-6px;bottom:-6px;width:42px;height:42px;border-radius:50%;border:0;background:var(--add-bg,var(--accent));color:var(--add-fg,var(--accent-fg));font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center}
 .qty{display:inline-flex;align-items:center;gap:2px;background:var(--accent);color:var(--accent-fg);border-radius:999px}
 .qty button{width:32px;height:34px;border:0;background:none;font-size:20px;color:var(--accent-fg);font-weight:700}
 .qty span{min-width:20px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
@@ -324,3 +324,8 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .pv[data-layout="grid"] .list{grid-template-columns:1fr 1fr}
 .thumb{width:min(132px,38%)}
 .adv .adv{background:transparent}
+
+.store[data-add="square"] .add{border-radius:10px}
+.seg-one{padding:8px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-size:13px}
+.seg-one[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--link)}
+.store[data-add="circle"] .add{border-radius:50%}

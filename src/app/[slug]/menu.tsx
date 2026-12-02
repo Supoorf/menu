@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { initials, isOpenNow, money } from "@/lib/format";
-import { readTheme } from "@/lib/theme";
+import { addVars, readTheme } from "@/lib/theme";
 import type { Category, Product, Store, Zone } from "@/lib/types";
 import { placeOrder, quoteCoupon, reportStore, type PlaceResult } from "./actions";
 
@@ -48,7 +48,7 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
 
   const theme = readTheme(store.theme);
   return (
-    <div className="store" data-layout={theme.layout} data-header={theme.header} data-corners={theme.corners}>
+    <div className="store" data-layout={theme.layout} data-header={theme.header} data-corners={theme.corners} data-add={theme.addStyle} style={addVars(theme) as React.CSSProperties}>
       <div className="cover" style={store.cover_url ? { backgroundImage: `url("${store.cover_url}")` } : undefined} />
       <div className="wrap">
         <div className="head">

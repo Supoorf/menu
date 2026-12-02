@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CORNERS, FONT_GROUPS, FONTS, HEADERS, LAYOUTS, type Corners, type HeaderStyle, type Layout, PRESETS, onColor, themeVars, type Theme } from "@/lib/theme";
+import { addVars, CORNERS, FONT_GROUPS, FONTS, HEADERS, LAYOUTS, type Corners, type HeaderStyle, type Layout, PRESETS, onColor, themeVars, type Theme } from "@/lib/theme";
 import { ActionForm } from "../action-form";
 import { saveTheme } from "../actions";
 
@@ -10,13 +10,15 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
   const [font, setFont] = useState(initial.font ?? "modern");
   const [layout, setLayout] = useState<Layout>(initial.layout ?? "list");
   const [header, setHeader] = useState<HeaderStyle>(initial.header ?? "left");
+  const [addStyle, setAddStyle] = useState<"circle" | "square">(initial.addStyle ?? "circle");
+  const [addColor, setAddColor] = useState<string>(initial.addColor ?? "");
   const [corners, setCorners] = useState<Corners>(initial.corners ?? "soft");
   // O modo automático no preview usa o escuro; na loja segue o aparelho do cliente.
   const vars = themeVars({ mode: mode === "auto" ? "dark" : mode, accent, font });
   return (
     <ActionForm action={saveTheme} submit="Salvar aparência">
-      <input type="hidden" name="mode" value={mode} /><input type="hidden" name="accent" value={accent} /><input type="hidden" name="font" value={font} /><input type="hidden" name="layout" value={layout} /><input type="hidden" name="header" value={header} /><input type="hidden" name="corners" value={corners} />
-      <div className="preview"><PreviewBox vars={vars} name={name} accent={accent} layout={layout} header={header} corners={corners} /></div>
+      <input type="hidden" name="mode" value={mode} /><input type="hidden" name="accent" value={accent} /><input type="hidden" name="font" value={font} /><input type="hidden" name="layout" value={layout} /><input type="hidden" name="header" value={header} /><input type="hidden" name="corners" value={corners} /><input type="hidden" name="addStyle" value={addStyle} /><input type="hidden" name="addColor" value={addColor} />
+      <div className="preview"><PreviewBox addStyle={addStyle} addColor={addColor} vars={vars} name={name} accent={accent} layout={layout} header={header} corners={corners} /></div>
       <details className="adv"><summary>Fonte dos títulos <span className="muted" style={{ fontWeight: 400, fontFamily: FONTS[font].stack }}>· {FONTS[font].label}</span></summary>
         {FONT_GROUPS.map((g) => (
           <div key={g.title} style={{ marginBottom: 10 }}>
@@ -34,6 +36,13 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
         ))}</div></div>
       <div className="field"><label>Cabeçalho da loja</label>
         <div className="seg">{(Object.keys(HEADERS) as HeaderStyle[]).map((k) => <button type="button" key={k} aria-pressed={header === k} onClick={() => setHeader(k)}>{HEADERS[k]}</button>)}</div></div>
+      <div className="field"><label>Botão de adicionar (+)</label>
+        <div className="seg">{([["circle", "Redondo"], ["square", "Quadrado"]] as const).map(([k, l]) => <button type="button" key={k} aria-pressed={addStyle === k} onClick={() => setAddStyle(k)}>{l}</button>)}</div>
+        <div className="swatches" style={{ marginTop: 8 }}>
+          <button type="button" className="seg-one" aria-pressed={addColor === ""} onClick={() => setAddColor("")}>Igual ao destaque</button>
+          {PRESETS.map((p) => <button type="button" key={p.color} className="swatch" style={{ background: p.color }} aria-label={p.name} aria-pressed={addColor === p.color} title={p.name} onClick={() => setAddColor(p.color)} />)}
+          <label className="swatch custom" title="Outra cor"><input type="color" value={addColor || accent} onChange={(e) => setAddColor(e.target.value)} aria-label="Escolher outra cor do botão" /></label>
+        </div></div>
       <div className="field"><label>Cantos</label>
         <div className="seg">{(Object.keys(CORNERS) as Corners[]).map((k) => <button type="button" key={k} aria-pressed={corners === k} onClick={() => setCorners(k)}>{CORNERS[k]}</button>)}</div></div>
       <div className="field"><label>Cor de destaque</label>
@@ -58,19 +67,19 @@ function LayoutIcon({ kind }: { kind: Layout }) {
   );
 }
 
-function PreviewBox({ vars, name, accent, layout, header, corners }: { vars: string; name: string; accent: string; layout: Layout; header: HeaderStyle; corners: Corners }) {
+function PreviewBox({ addStyle, addColor, vars, name, accent, layout, header, corners }: { addStyle: "circle" | "square"; addColor: string; vars: string; name: string; accent: string; layout: Layout; header: HeaderStyle; corners: Corners }) {
   const style: Record<string, string> = {};
   for (const part of vars.split(";")) { const i = part.indexOf(":"); if (i > 0) style[part.slice(0, i).trim()] = part.slice(i + 1).trim(); }
   const items = [{ n: "Produto de exemplo", d: "Descrição curta do item", p: "R$ 29,90" }, { n: "Outro item", d: "Mais um exemplo", p: "R$ 18,00" }];
   return (
-    <div className="store pv" data-layout={layout} data-header={header} data-corners={corners} style={{ ...style, background: "var(--bg)", color: "var(--fg)", border: "1px solid var(--line)", borderRadius: 14, padding: 16 } as React.CSSProperties}>
+    <div className="store pv" data-layout={layout} data-header={header} data-corners={corners} data-add={addStyle} style={{ ...style, ...addVars({ addColor: addColor || undefined }), background: "var(--bg)", color: "var(--fg)", border: "1px solid var(--line)", borderRadius: 14, padding: 16 } as React.CSSProperties}>
       <div className="pv-head"><div className="pv-logo">{name.slice(0, 2).toUpperCase()}</div><div><div style={{ fontFamily: "var(--font-display)", fontSize: 22, fontWeight: 700 }}>{name}</div><div style={{ color: "var(--muted)", fontSize: 13 }}>Aberto · Entrega 30–60 min</div></div></div>
       <div className="list" style={{ marginTop: 14 }}>
         {items.map((it) => (
           <div className="item" key={it.n}>
             <div className="info"><h3>{it.n}</h3><p>{it.d}</p><span className="price">{it.p}</span></div>
             <div className="thumb">{it.n.slice(0, 2).toUpperCase()}</div>
-            <span className="add" style={{ background: accent, color: onColor(accent) }}>+</span>
+            <span className="add">+</span>
           </div>
         ))}
       </div>
