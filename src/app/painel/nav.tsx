@@ -9,6 +9,7 @@ const ITEMS = [
   { href: "/painel/cupons", label: "Cupons" },
   { href: "/painel/relatorios", label: "Relatórios" },
   { href: "/painel/configuracoes", label: "Configurações" },
+  { href: "/painel/conta", label: "Conta e suporte" },
 ];
 
 export default function Nav() {

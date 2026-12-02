@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireStore } from "@/lib/store";
 import { sair } from "../entrar/actions";
 import Nav from "./nav";
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
-  const { store } = await requireStore(true);
+  const { sb, store } = await requireStore(true);
+  if (!store) { const { data: admin } = await sb.rpc("is_admin"); if (admin) redirect("/admin"); }
   return (
     <div className="shell">
       <aside className="side">

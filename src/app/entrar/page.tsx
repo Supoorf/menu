@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { entrar } from "./actions";
+import { entrar, esqueciSenha } from "./actions";
 
 const perks = ["Cardápio com seu link e sua marca", "Pedidos direto no seu WhatsApp", "Produtos, fotos e preços em um painel simples"];
 
 export default function Entrar() {
   const [state, action, pending] = useActionState(entrar, null);
+  const [fstate, faction, fpending] = useActionState(esqueciSenha, null);
+  const [forgot, setForgot] = useState(false);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [show, setShow] = useState(false);
   const signup = mode === "signup";
@@ -20,6 +22,17 @@ export default function Entrar() {
       </section>
 
       <section className="auth-form">
+        {forgot ? (
+          <form action={faction} className="auth-card" noValidate>
+            <h2>Recuperar senha</h2>
+            <p className="auth-sub">Digite o e-mail da sua conta e enviaremos um link para criar uma nova senha.</p>
+            <div className="field"><label htmlFor="femail">E-mail</label><input id="femail" name="email" type="email" inputMode="email" autoComplete="email" required /></div>
+            {fstate?.error && <p className="err" role="alert">{fstate.error}</p>}
+            {fstate?.notice && <p className="ok" role="status">{fstate.notice}</p>}
+            <button className="btn auth-submit" disabled={fpending}>{fpending ? "Enviando…" : "Enviar link"}</button>
+            <p className="auth-switch"><button type="button" onClick={() => setForgot(false)}>Voltar para entrar</button></p>
+          </form>
+        ) : (
         <form action={action} className="auth-card" noValidate>
           <div className="auth-tabs" role="tablist" aria-label="Acesso">
             <button type="button" role="tab" aria-selected={!signup} onClick={() => setMode("login")}>Entrar</button>
@@ -49,7 +62,9 @@ export default function Entrar() {
             {signup ? "Já tem conta?" : "Ainda não tem conta?"}{" "}
             <button type="button" onClick={() => setMode(signup ? "login" : "signup")}>{signup ? "Entrar" : "Criar agora"}</button>
           </p>
+          {!signup && <p className="auth-switch"><button type="button" onClick={() => setForgot(true)}>Esqueci minha senha</button></p>}
         </form>
+        )}
       </section>
     </main>
   );

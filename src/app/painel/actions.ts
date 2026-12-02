@@ -203,3 +203,21 @@ export async function setOrderPaid(f: FormData) {
   await sb.from("orders").update({ paid: text(f, "paid") === "1" }).eq("id", text(f, "id")).eq("store_id", store.id);
   revalidatePath("/painel");
 }
+
+/* ---------- conta e suporte ---------- */
+export async function changePassword(_: Result, f: FormData): Promise<Result> {
+  const { sb } = await requireStore(true);
+  const a = text(f, "password"), b = text(f, "confirm");
+  if (a.length < 6) return { error: "A senha precisa ter pelo menos 6 caracteres." };
+  if (a !== b) return { error: "As senhas não são iguais." };
+  const { error } = await sb.auth.updateUser({ password: a });
+  return error ? { error: "Não foi possível trocar a senha." } : { ok: "Senha alterada." };
+}
+export async function reportToAdmin(_: Result, f: FormData): Promise<Result> {
+  const { sb } = await requireStore();
+  const { error } = await sb.rpc("report_from_store", { p_message: text(f, "message") });
+  if (!error) return { ok: "Enviado. Responderemos assim que possível." };
+  if (error.message.includes("invalid_message")) return { error: "Descreva o problema (de 5 a 600 caracteres)." };
+  if (error.message.includes("too_many")) return { error: "Muitos envios seguidos. Tente mais tarde." };
+  return { error: "Não foi possível enviar agora." };
+}

@@ -8,6 +8,9 @@ export async function requireStore(allowMissing = false) {
   const { data } = await sb.auth.getUser();
   if (!data.user) redirect("/entrar");
   const { data: store } = await sb.from("stores").select("*").eq("owner_id", data.user.id).maybeSingle<Store>();
-  if (!store && !allowMissing) redirect("/painel/configuracoes");
+  if (!store && !allowMissing) {
+    const { data: admin } = await sb.rpc("is_admin");
+    redirect(admin ? "/admin" : "/painel/configuracoes");
+  }
   return { sb, user: data.user, store: store as Store };
 }

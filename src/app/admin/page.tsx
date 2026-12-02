@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { dateTime, money } from "@/lib/format";
+import { sair } from "../entrar/actions";
 import { resolveReport, setSuspended } from "./actions";
 
 export const metadata: Metadata = { title: "Administração", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
 type Row = { id: string; slug: string; name: string; owner_email: string | null; created_at: string; suspended: boolean; orders: number; revenue: number; orders_7d: number; orders_30d: number; customers: number; open_reports: number };
-type Rep = { id: string; store_name: string; slug: string; message: string; contact: string; created_at: string; resolved: boolean };
+type Rep = { id: string; store_name: string; slug: string; message: string; contact: string; created_at: string; resolved: boolean; source: "buyer" | "store" };
 
 export default async function Admin() {
   const sb = await supabase();
@@ -23,7 +24,7 @@ export default async function Admin() {
   const open = reports.filter((x) => !x.resolved);
   return (
     <main className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
-      <h1 style={{ fontFamily: "var(--font-display)" }}>Administração</h1>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><h1 style={{ fontFamily: "var(--font-display)" }}>Administração</h1><form action={sair}><button className="btn ghost sm">Sair</button></form></div>
       <div className="kpis">
         <div className="kpi"><small>Lojas</small><strong>{stores.length}</strong></div>
         <div className="kpi"><small>Pedidos (30 dias)</small><strong>{sum("orders_30d")}</strong></div>
@@ -56,7 +57,7 @@ export default async function Admin() {
         {reports.map((x) => (
           <div key={x.id} style={{ display: "flex", gap: 12, justifyContent: "space-between", padding: "12px 0", borderTop: "1px solid var(--line)", opacity: x.resolved ? 0.55 : 1 }}>
             <div style={{ minWidth: 0 }}>
-              <div><b>{x.store_name}</b> <span className="muted">· {dateTime(x.created_at)}{x.contact ? ` · ${x.contact}` : ""}</span></div>
+              <div><b>{x.store_name}</b> <span className="muted">· {x.source === "store" ? "da loja" : "de comprador"} · {dateTime(x.created_at)}{x.contact ? ` · ${x.contact}` : ""}</span></div>
               <p style={{ margin: "4px 0 0", overflowWrap: "anywhere" }}>{x.message}</p>
             </div>
             <form action={resolveReport}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="value" value={x.resolved ? "0" : "1"} /><button className="btn ghost sm">{x.resolved ? "Reabrir" : "Resolvido"}</button></form>
