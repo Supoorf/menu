@@ -6,21 +6,42 @@ export const PRESETS: { name: string; color: string }[] = [
   { name: "Vinho", color: "#a3152a" }, { name: "Rosa", color: "#ec4899" }, { name: "Roxo", color: "#8b5cf6" },
   { name: "Azul", color: "#3b82f6" }, { name: "Verde", color: "#22c55e" },
 ];
-export type FontKey = "modern" | "classic" | "clean" | "playfair" | "dmserif" | "oswald" | "bebas" | "poppins" | "montserrat" | "lobster" | "pacifico";
+export type FontKey =
+  | "modern" | "clean" | "montserrat" | "poppins" | "raleway" | "outfit" | "rubik" | "nunito"
+  | "oswald" | "bebas" | "archivo" | "barlow"
+  | "classic" | "playfair" | "dmserif" | "cormorant" | "merriweather" | "abril"
+  | "lobster" | "pacifico";
+type Font = { label: string; stack: string; google?: string };
 /** google: parâmetro "family" do Google Fonts (vazio = já carregada ou do sistema). */
-export const FONTS: Record<FontKey, { label: string; stack: string; google?: string }> = {
+export const FONTS: Record<FontKey, Font> = {
   modern: { label: "Moderna", stack: '"Bricolage Grotesque","Inter",system-ui,sans-serif' },
   clean: { label: "Limpa", stack: '"Inter",system-ui,sans-serif' },
+  montserrat: { label: "Urbana", stack: '"Montserrat",system-ui,sans-serif', google: "Montserrat:wght@600;700" },
+  poppins: { label: "Geométrica", stack: '"Poppins",system-ui,sans-serif', google: "Poppins:wght@600;700" },
+  raleway: { label: "Sofisticada", stack: '"Raleway",system-ui,sans-serif', google: "Raleway:wght@600;700" },
+  outfit: { label: "Minimalista", stack: '"Outfit",system-ui,sans-serif', google: "Outfit:wght@600;700" },
+  rubik: { label: "Amigável", stack: '"Rubik",system-ui,sans-serif', google: "Rubik:wght@500;700" },
+  nunito: { label: "Suave", stack: '"Nunito",system-ui,sans-serif', google: "Nunito:wght@700;800" },
+  oswald: { label: "Condensada", stack: '"Oswald","Arial Narrow",sans-serif', google: "Oswald:wght@500;700" },
+  bebas: { label: "Impacto", stack: '"Bebas Neue",Impact,sans-serif', google: "Bebas+Neue" },
+  archivo: { label: "Forte", stack: '"Archivo Black",Impact,sans-serif', google: "Archivo+Black" },
+  barlow: { label: "Compacta", stack: '"Barlow Condensed","Arial Narrow",sans-serif', google: "Barlow+Condensed:wght@600;700" },
   classic: { label: "Clássica", stack: 'Georgia,"Times New Roman",serif' },
   playfair: { label: "Elegante", stack: '"Playfair Display",Georgia,serif', google: "Playfair+Display:wght@600;700" },
   dmserif: { label: "Editorial", stack: '"DM Serif Display",Georgia,serif', google: "DM+Serif+Display" },
-  oswald: { label: "Condensada", stack: '"Oswald","Arial Narrow",sans-serif', google: "Oswald:wght@500;700" },
-  bebas: { label: "Impacto", stack: '"Bebas Neue",Impact,sans-serif', google: "Bebas+Neue" },
-  poppins: { label: "Geométrica", stack: '"Poppins",system-ui,sans-serif', google: "Poppins:wght@600;700" },
-  montserrat: { label: "Urbana", stack: '"Montserrat",system-ui,sans-serif', google: "Montserrat:wght@600;700" },
+  cormorant: { label: "Luxo", stack: '"Cormorant Garamond",Georgia,serif', google: "Cormorant+Garamond:wght@600;700" },
+  merriweather: { label: "Tradicional", stack: '"Merriweather",Georgia,serif', google: "Merriweather:wght@700" },
+  abril: { label: "Chamativa", stack: '"Abril Fatface",Georgia,serif', google: "Abril+Fatface" },
   lobster: { label: "Divertida", stack: '"Lobster",cursive', google: "Lobster" },
   pacifico: { label: "Manuscrita", stack: '"Pacifico",cursive', google: "Pacifico" },
 };
+/** Grupos mostrados no painel, do mais usado em lojas e empresas ao mais temático. */
+export const FONT_GROUPS: { title: string; hint: string; keys: FontKey[] }[] = [
+  { title: "Modernas", hint: "as mais usadas por marcas e lojas", keys: ["modern", "montserrat", "poppins", "clean", "raleway", "outfit", "rubik", "nunito"] },
+  { title: "Fortes", hint: "lanchonete, hamburgueria, barbearia", keys: ["oswald", "bebas", "archivo", "barlow"] },
+  { title: "Elegantes", hint: "restaurante, confeitaria, moda", keys: ["playfair", "dmserif", "cormorant", "classic", "merriweather", "abril"] },
+  { title: "Divertidas", hint: "sorveteria, doces, pet shop", keys: ["lobster", "pacifico"] },
+];
 export const FONT_KEYS = Object.keys(FONTS) as FontKey[];
 /** Endereço do Google Fonts para as fontes pedidas (ou null se nenhuma precisa de download). */
 export function fontsHref(keys: FontKey[]): string | null {
@@ -41,7 +62,8 @@ export function readTheme(raw: unknown): Theme {
 /** Preto ou branco, o que ler melhor em cima da cor de destaque. */
 export function onColor(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? "#161100" : "#ffffff";
+  // 0,179 é o ponto em que preto e branco têm o mesmo contraste.
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#111111" : "#ffffff";
 }
 const DARK = "--bg:#050505;--surface:#0e0e0e;--fg:#ffffff;--muted:#a4a4a4;--line:#262626;--ok:#3ddc84;color-scheme:dark";
 const LIGHT = "--bg:#f5f5f2;--surface:#ffffff;--fg:#141414;--muted:#6a6a66;--line:#e2e2dc;--ok:#1f8a4c;color-scheme:light";

@@ -215,8 +215,8 @@ details.edit>summary::-webkit-details-marker{display:none}
 body:has(.app-theme){background:#000;padding-bottom:0}
 .app-theme .card,.app-theme .kpi{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .app-theme .auth-switch button,.app-theme .pw-toggle,.app-theme .side-nav a[aria-current="page"],.app-theme .chip b,.app-theme a{color:var(--link)}
-.app-theme .btn:not(.ghost):not(.danger){background:var(--accent);color:#fff}
-.app-theme .btn:not(.ghost):not(.danger):hover{background:#b01a33}
+.app-theme .btn:not(.ghost):not(.danger){background:var(--accent);color:var(--accent-fg)}
+.app-theme .btn:not(.ghost):not(.danger):hover{background:color-mix(in srgb,var(--accent) 88%,#fff)}
 .app-theme .ok{color:#5ee59a}
 .app-theme input:focus,.app-theme textarea:focus,.app-theme select:focus{border-color:#a3152a;outline:none;box-shadow:0 0 0 3px rgba(163,21,42,.35)}
 .wm{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:22px;text-align:center}

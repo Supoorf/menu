@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { DEFAULT_PANEL, FONT_KEYS, FONTS, PRESETS, onColor, panelVars, themeVars, type Theme } from "@/lib/theme";
+import { DEFAULT_PANEL, FONT_GROUPS, FONTS, PRESETS, onColor, panelVars, themeVars, type Theme } from "@/lib/theme";
 import { ActionForm } from "../action-form";
 import { saveTheme } from "../actions";
 
@@ -27,7 +27,13 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
           <label className="swatch custom" title="Outra cor"><input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} aria-label="Escolher outra cor" /></label>
         </div></div>
       <div className="field"><label>Fonte dos títulos</label>
-        <div className="seg">{FONT_KEYS.map((k) => <button type="button" key={k} aria-pressed={font === k} style={{ fontFamily: FONTS[k].stack }} onClick={() => setFont(k)}>{FONTS[k].label}</button>)}</div></div>
+        {FONT_GROUPS.map((g) => (
+          <div key={g.title} style={{ marginBottom: 10 }}>
+            <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}><b>{g.title}</b> · {g.hint}</p>
+            <div className="seg">{g.keys.map((k) => <button type="button" key={k} aria-pressed={font === k} style={{ fontFamily: FONTS[k].stack, fontSize: 17 }} onClick={() => setFont(k)}>{FONTS[k].label}</button>)}</div>
+          </div>
+        ))}
+      </div>
       <div className="field"><label>Cor do painel (só você vê)</label>
         <div className="swatches">
           {PRESETS.concat([{ name: "Vinho", color: DEFAULT_PANEL }]).filter((p, i, a) => a.findIndex((x) => x.color === p.color) === i).map((p) => <button type="button" key={p.color} className="swatch" style={{ background: p.color }} aria-label={p.name} aria-pressed={panel === p.color} title={p.name} onClick={() => setPanel(p.color)} />)}
