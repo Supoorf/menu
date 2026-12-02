@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { CORNERS, DEFAULT_PANEL, FONT_GROUPS, FONTS, HEADERS, LAYOUTS, type Corners, type FontKey, type HeaderStyle, type Layout, PRESETS, onColor, panelVars, themeVars, type Theme } from "@/lib/theme";
+import { useState } from "react";
+import { CORNERS, FONT_GROUPS, FONTS, HEADERS, LAYOUTS, type Corners, type FontKey, type HeaderStyle, type Layout, PRESETS, onColor, themeVars, type Theme } from "@/lib/theme";
 import { ActionForm } from "../action-form";
 import { saveTheme } from "../actions";
 
@@ -22,19 +22,13 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
   const [layout, setLayout] = useState<Layout>(initial.layout ?? "list");
   const [header, setHeader] = useState<HeaderStyle>(initial.header ?? "left");
   const [corners, setCorners] = useState<Corners>(initial.corners ?? "soft");
-  const [panel, setPanel] = useState(initial.panel ?? DEFAULT_PANEL);
   const [model, setModel] = useState<string | null>(null);
   const apply = (m: (typeof MODELS)[number]) => { const t = m.t; setModel(m.name); setMode(t.mode); setAccent(t.accent); setFont(t.font); setLayout(t.layout); setHeader(t.header); setCorners(t.corners); };
-  // Prévia ao vivo: aplica a cor do painel na tela enquanto o lojista escolhe.
-  useEffect(() => {
-    const el = document.querySelector<HTMLElement>(".app-theme");
-    if (el) for (const [k, v] of Object.entries(panelVars(panel))) el.style.setProperty(k, v);
-  }, [panel]);
   // O modo automático no preview usa o escuro; na loja segue o aparelho do cliente.
   const vars = themeVars({ mode: mode === "auto" ? "dark" : mode, accent, font });
   return (
     <ActionForm action={saveTheme} submit="Salvar aparência">
-      <input type="hidden" name="mode" value={mode} /><input type="hidden" name="accent" value={accent} /><input type="hidden" name="font" value={font} /><input type="hidden" name="panel" value={panel} /><input type="hidden" name="layout" value={layout} /><input type="hidden" name="header" value={header} /><input type="hidden" name="corners" value={corners} />
+      <input type="hidden" name="mode" value={mode} /><input type="hidden" name="accent" value={accent} /><input type="hidden" name="font" value={font} /><input type="hidden" name="layout" value={layout} /><input type="hidden" name="header" value={header} /><input type="hidden" name="corners" value={corners} />
       <div className="field"><label>Escolha um modelo</label>
         <p className="muted" style={{ margin: "0 0 8px", fontSize: 13 }}>Toque no tipo do seu negócio. Já ajustamos cores, fonte e layout. Depois dá para mudar o que quiser.</p>
         <div className="model-pick">{MODELS.map((m) => <button type="button" key={m.name} aria-pressed={model === m.name} onClick={() => apply(m)}><span aria-hidden="true">{m.emoji}</span>{m.name}</button>)}</div></div>
@@ -63,11 +57,6 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
           </div>
         ))}
       </div>
-      <div className="field"><label>Cor do painel (só você vê)</label>
-        <div className="swatches">
-          {PRESETS.concat([{ name: "Vinho", color: DEFAULT_PANEL }]).filter((p, i, a) => a.findIndex((x) => x.color === p.color) === i).map((p) => <button type="button" key={p.color} className="swatch" style={{ background: p.color }} aria-label={p.name} aria-pressed={panel === p.color} title={p.name} onClick={() => setPanel(p.color)} />)}
-          <label className="swatch custom" title="Outra cor"><input type="color" value={panel} onChange={(e) => setPanel(e.target.value)} aria-label="Escolher outra cor do painel" /></label>
-        </div></div>
       </details>
     </ActionForm>
   );

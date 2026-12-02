@@ -211,14 +211,14 @@ details.edit>summary::-webkit-details-marker{display:none}
 .preview{margin:14px 0}
 
 /* ===== Visual do produto (login, painel, admin): preto + vinho, como o Spoor ===== */
-.app-theme{--bg:#000;--surface:#121012;--fg:#f2ecee;--muted:#b9a9ad;--line:#2f2327;--accent:#a3152a;--accent-fg:#fff;--accent-soft:#2c0d14;--link:#ff8a97;--ok:#1fae5b;color-scheme:dark;background:var(--bg);color:var(--fg);min-height:100dvh}
+.app-theme{--bg:#000;--surface:#121012;--fg:#f2ecee;--muted:#b9a9ad;--line:#2f2327;--accent:#e11d2e;--accent-fg:#fff;--accent-soft:#33080d;--link:#ff7d86;--ok:#1fae5b;color-scheme:dark;background:var(--bg);color:var(--fg);min-height:100dvh}
 body:has(.app-theme){background:#000;padding-bottom:0}
 .app-theme .card,.app-theme .kpi{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .app-theme .auth-switch button,.app-theme .pw-toggle,.app-theme .side-nav a[aria-current="page"],.app-theme .chip b,.app-theme a{color:var(--link)}
 .app-theme .btn:not(.ghost):not(.danger){background:var(--accent);color:var(--accent-fg)}
 .app-theme .btn:not(.ghost):not(.danger):hover{background:color-mix(in srgb,var(--accent) 88%,#fff)}
 .app-theme .ok{color:#5ee59a}
-.app-theme input:focus,.app-theme textarea:focus,.app-theme select:focus{border-color:#a3152a;outline:none;box-shadow:0 0 0 3px rgba(163,21,42,.35)}
+.app-theme input:focus,.app-theme textarea:focus,.app-theme select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
 .wm{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:22px;text-align:center}
 .wm-name{font-family:Cinzel,"Times New Roman",serif;font-weight:600;font-size:26px;letter-spacing:.35em;text-transform:uppercase;margin:0;color:#fff}
 .wm-name span{padding-left:.35em}
@@ -236,7 +236,7 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .side-brand small{font-family:var(--font-body);letter-spacing:.3em;font-size:9px;color:#a3a3a3;margin-top:3px}
 .side{background:#0b090b}
 .adm-brand{display:inline-flex;align-items:center;gap:10px;margin-right:8px;font-family:Cinzel,serif;letter-spacing:.2em;text-transform:uppercase;font-size:16px}
-.admin-page .btn.ghost[aria-current="page"]{border-color:#a3152a}
+.admin-page .btn.ghost[aria-current="page"]{border-color:var(--accent)}
 .matrix-rain{position:fixed;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none;z-index:0;mask-image:radial-gradient(ellipse at center,transparent 25%,#000 85%);-webkit-mask-image:radial-gradient(ellipse at center,transparent 25%,#000 85%)}
 .auth-wrap{position:relative;z-index:1}
 .matrix-list{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#c9aeb3}

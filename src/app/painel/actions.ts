@@ -249,11 +249,21 @@ export async function verifyDomain(_: Result): Promise<Result> {
 /* ---------- aparência ---------- */
 export async function saveTheme(_: Result, f: FormData): Promise<Result> {
   const { sb, store } = await requireStore();
-  const mode = text(f, "mode"), font = text(f, "font"), accent = text(f, "accent").toLowerCase(), panel = text(f, "panel").toLowerCase();
+  const mode = text(f, "mode"), font = text(f, "font"), accent = text(f, "accent").toLowerCase();
   const layout = text(f, "layout"), header = text(f, "header"), corners = text(f, "corners");
-  if (!["dark", "light", "auto"].includes(mode) || !(FONT_KEYS as string[]).includes(font) || (accent && !HEX.test(accent)) || (panel && !HEX.test(panel)) || !(layout in LAYOUTS) || !(header in HEADERS) || !(corners in CORNERS)) return { error: "Escolha opções válidas." };
-  const { error } = await sb.from("stores").update({ theme: { mode, font, layout, header, corners, ...(accent ? { accent } : {}), ...(panel ? { panel } : {}) } }).eq("id", store.id);
+  if (!["dark", "light", "auto"].includes(mode) || !(FONT_KEYS as string[]).includes(font) || (accent && !HEX.test(accent)) || !(layout in LAYOUTS) || !(header in HEADERS) || !(corners in CORNERS)) return { error: "Escolha opções válidas." };
+  const { error } = await sb.from("stores").update({ theme: { ...((store.theme as object | null) ?? {}), mode, font, layout, header, corners, ...(accent ? { accent } : {}) } }).eq("id", store.id);
   if (error) return { error: "Não foi possível salvar." };
   revalidatePath(`/${store.slug}`); revalidatePath("/painel", "layout");
   return { ok: "Aparência salva. Já está no ar no seu cardápio." };
+}
+
+export async function savePanel(_: Result, f: FormData): Promise<Result> {
+  const { sb, store } = await requireStore();
+  const panel = text(f, "panel").toLowerCase(), bg = text(f, "panelBg");
+  if (!HEX.test(panel) || !["black", "graphite", "night"].includes(bg)) return { error: "Escolha opções válidas." };
+  const { error } = await sb.from("stores").update({ theme: { ...((store.theme as object | null) ?? {}), panel, panelBg: bg } }).eq("id", store.id);
+  if (error) return { error: "Não foi possível salvar." };
+  revalidatePath("/painel", "layout");
+  return { ok: "Aparência do painel salva." };
 }

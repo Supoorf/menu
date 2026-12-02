@@ -1,5 +1,5 @@
 // Aparência por loja: modo, cor de destaque e fonte dos títulos.
-export type Theme = { mode?: "dark" | "light" | "auto"; accent?: string; font?: FontKey; panel?: string; layout?: Layout; header?: HeaderStyle; corners?: Corners };
+export type Theme = { mode?: "dark" | "light" | "auto"; accent?: string; font?: FontKey; panel?: string; panelBg?: PanelBg; layout?: Layout; header?: HeaderStyle; corners?: Corners };
 export type Layout = "list" | "grid" | "large" | "compact";
 export type HeaderStyle = "left" | "center";
 export type Corners = "soft" | "square" | "round";
@@ -69,6 +69,7 @@ export function readTheme(raw: unknown): Theme {
     layout: typeof t.layout === "string" && t.layout in LAYOUTS ? (t.layout as Layout) : "list",
     header: t.header === "center" ? "center" : "left",
     corners: t.corners === "square" || t.corners === "round" ? t.corners : "soft",
+    panelBg: t.panelBg === "graphite" || t.panelBg === "night" ? t.panelBg : "black",
     panel: typeof t.panel === "string" && HEX.test(t.panel) ? t.panel.toLowerCase() : undefined,
     font: typeof t.font === "string" && t.font in FONTS ? (t.font as FontKey) : "modern",
   };
@@ -97,9 +98,22 @@ export function themeCss(t: Theme): string {
   return v ? `:root:root:root{${v}}` : "";
 }
 
-export const DEFAULT_PANEL = "#a3152a";
+export type PanelBg = "black" | "graphite" | "night";
+export const PANEL_BGS: Record<PanelBg, { label: string; bg: string; surface: string; line: string }> = {
+  black: { label: "Preto", bg: "#000000", surface: "#121012", line: "#2a2a2c" },
+  graphite: { label: "Grafite", bg: "#131417", surface: "#1d1f24", line: "#2e3138" },
+  night: { label: "Azul-noite", bg: "#0a0f1e", surface: "#121a2f", line: "#25304d" },
+};
+/** Cores escolhidas a dedo para o painel (nada de rosado). */
+export const PANEL_COLORS: { name: string; color: string }[] = [
+  { name: "Vermelho", color: "#e11d2e" }, { name: "Laranja", color: "#f97316" }, { name: "Âmbar", color: "#f5a524" },
+  { name: "Esmeralda", color: "#10b981" }, { name: "Ciano", color: "#06b6d4" }, { name: "Azul", color: "#3b82f6" },
+  { name: "Violeta", color: "#8b5cf6" }, { name: "Branco gelo", color: "#e8eaed" },
+];
+export const DEFAULT_PANEL = "#e11d2e";
 /** Variáveis do painel do lojista a partir da cor escolhida (cor de ação, texto de destaque legível no preto e fundo suave). */
-export function panelVars(color?: string): Record<string, string> {
+export function panelVars(color?: string, bgKey?: string): Record<string, string> {
+  const b = PANEL_BGS[(bgKey as PanelBg) in PANEL_BGS ? (bgKey as PanelBg) : "black"];
   const c = color && HEX.test(color) ? color : DEFAULT_PANEL;
-  return { "--accent": c, "--accent-fg": onColor(c), "--accent-soft": `color-mix(in srgb, ${c} 20%, #000)`, "--link": `color-mix(in srgb, ${c} 55%, #fff)` };
+  return { "--bg": b.bg, "--surface": b.surface, "--line": b.line, "--accent": c, "--accent-fg": onColor(c), "--accent-soft": `color-mix(in srgb, ${c} 20%, #000)`, "--link": `color-mix(in srgb, ${c} 55%, #fff)` };
 }
