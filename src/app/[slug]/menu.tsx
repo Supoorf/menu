@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { initials, isOpenNow, money } from "@/lib/format";
 import type { Category, Product, Store, Zone } from "@/lib/types";
-import { placeOrder, quoteCoupon, type PlaceResult } from "./actions";
+import { placeOrder, quoteCoupon, reportStore, type PlaceResult } from "./actions";
 
 type PGroup = { id: string; name: string; min: number; max: number; options: { id: string; name: string; price: number }[] };
 export type PublicProduct = Product & { groups: PGroup[] };
@@ -51,11 +51,10 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
       <div className="wrap">
         <div className="head">
           <div className="logo"><Pic src={store.logo_url} label={store.name} /></div>
-          <div style={{ minWidth: 0, flex: 1 }}><h1>{store.name}</h1></div>
+          <div style={{ minWidth: 0, flex: 1 }}><h1>{store.name}</h1>{store.open_text && <p className="eta">🕒 {store.open_text}</p>}</div>
         </div>
         <div className="meta">
           <b style={open ? undefined : { background: "#ff6b6b" }}>{open ? "Aberto" : "Fechado agora"}</b>
-          {store.open_text && <span>{store.open_text}</span>}
           {store.info.map((i) => <span key={i}>{i}</span>)}
         </div>
         <div className="links">
@@ -94,6 +93,8 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
       {count > 0 && !cartOpen && !picking && (
         <div className="bar"><button onClick={() => setCartOpen(true)}><span>{count} {count === 1 ? "item" : "itens"}</span><span>Ver pedido</span><span>{money(subtotal)}</span></button></div>
       )}
+
+      <Footer store={store} />
 
       {picking && <Picker product={picking} onClose={() => setPicking(null)} onAdd={(l) => { add(l); setPicking(null); }} />}
       {cartOpen && <Checkout slug={store.slug} store={store} zones={zones} lines={lines} subtotal={subtotal} bump={bump} onClose={() => setCartOpen(false)} onDone={(r) => { setDone(r); setLines([]); setCartOpen(false); }} />}
@@ -246,5 +247,39 @@ function Done({ store, result, onClose }: { store: PublicStore; result: PlaceRes
         <button className="btn ghost" style={{ marginTop: 10, width: "100%" }} onClick={onClose}>Voltar ao cardápio</button>
       </div>
     </div>
+  );
+}
+
+function Footer({ store }: { store: PublicStore }) {
+  const [open, setOpen] = useState(false);
+  const [msg, setMsg] = useState(""), [contact, setContact] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "sent">("idle");
+  const [err, setErr] = useState("");
+  async function send() {
+    setErr(""); setState("busy");
+    const r = await reportStore(store.slug, msg, contact);
+    if (r.ok) { setState("sent"); setMsg(""); } else { setState("idle"); setErr(r.error ?? "Erro."); }
+  }
+  return (
+    <footer className="foot">
+      <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Início de {store.name}</a>
+      <button type="button" className="rep" onClick={() => { setOpen(true); setState("idle"); }}>Reportar algo</button>
+      <a className="create" href="https://menu.getspoor.tech/entrar" target="_blank" rel="noopener">Crie seu cardápio digital</a>
+      {open && (
+        <div className="sheet" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+          <div className="panel" role="dialog" aria-label="Reportar algo">
+            <h2>Reportar algo <button className="x" onClick={() => setOpen(false)} aria-label="Fechar">✕</button></h2>
+            {state === "sent" ? <p className="muted">Recebemos o seu aviso. Obrigado!</p> : (
+              <>
+                <div className="field"><label htmlFor="rmsg">O que aconteceu?</label><textarea id="rmsg" rows={4} maxLength={600} value={msg} onChange={(e) => setMsg(e.target.value)} /></div>
+                <div className="field"><label htmlFor="rct">Seu contato (opcional)</label><input id="rct" maxLength={120} value={contact} onChange={(e) => setContact(e.target.value)} /></div>
+                {err && <p className="err" role="alert">{err}</p>}
+                <button className="send" disabled={state === "busy"} onClick={send}>{state === "busy" ? "Enviando…" : "Enviar"}</button>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </footer>
   );
 }

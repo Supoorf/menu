@@ -44,3 +44,12 @@ export async function placeOrder(slug: string, order: OrderInput): Promise<Place
   const r = data as { number: number; total: number; subtotal: number; delivery_fee: number; discount: number };
   return { ok: true, number: r.number, total: Number(r.total), subtotal: Number(r.subtotal), delivery_fee: Number(r.delivery_fee), discount: Number(r.discount) };
 }
+
+export async function reportStore(slug: string, message: string, contact: string): Promise<{ ok: boolean; error?: string }> {
+  const sb = await supabase();
+  const { error } = await sb.rpc("report_store", { p_slug: slug, p_message: message, p_contact: contact });
+  if (!error) return { ok: true };
+  if (error.message.includes("invalid_message")) return { ok: false, error: "Escreva pelo menos algumas palavras (até 600 caracteres)." };
+  if (error.message.includes("too_many")) return { ok: false, error: "Muitos envios seguidos. Tente mais tarde." };
+  return { ok: false, error: "Não foi possível enviar agora." };
+}
