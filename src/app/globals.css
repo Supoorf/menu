@@ -381,3 +381,10 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .faq details[open] summary::after{content:"－"}
 .faq details p{margin:0 0 14px;color:var(--muted);line-height:1.55}
 .faq details p b{color:var(--fg)}
+
+/* admin: cobrança, filtro, comunicado */
+.bill-row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.admin-filter{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.admin-filter input{flex:1;min-width:200px}
+.notice{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-soft);color:#fff}
+.check{display:flex;gap:8px;align-items:center;margin:4px 0 12px}

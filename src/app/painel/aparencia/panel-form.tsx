@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { PANEL_BGS, PANEL_COLORS, type PanelBg, DEFAULT_PANEL, panelVars } from "@/lib/theme";
 import { ActionForm } from "../action-form";
-import { savePanel } from "../actions";
+import { savePanel, type Result } from "../actions";
 
-export function PanelForm({ panel, bg }: { panel?: string; bg?: PanelBg }) {
+export function PanelForm({ panel, bg, action = savePanel }: { panel?: string; bg?: PanelBg; action?: (prev: Result, form: FormData) => Promise<Result> }) {
   const [color, setColor] = useState(panel ?? DEFAULT_PANEL);
   const [back, setBack] = useState<PanelBg>(bg ?? "black");
   // Prévia ao vivo: aplica na tela enquanto escolhe.
@@ -13,7 +13,7 @@ export function PanelForm({ panel, bg }: { panel?: string; bg?: PanelBg }) {
     if (el) for (const [k, v] of Object.entries(panelVars(color, back))) el.style.setProperty(k, v);
   }, [color, back]);
   return (
-    <ActionForm action={savePanel} submit="Salvar painel">
+    <ActionForm action={action} submit="Salvar painel">
       <input type="hidden" name="panel" value={color} /><input type="hidden" name="panelBg" value={back} />
       <div className="field"><label>Cor de destaque</label>
         <div className="swatches">

@@ -3,9 +3,10 @@ import { notFound, redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { dateTime, money } from "@/lib/format";
 import { sair } from "../entrar/actions";
+import { adminStyle } from "@/app/admin/theme";
 import { AdminNav } from "./nav";
 import { AForm } from "./form";
-import { deleteInvite, inviteStore, resolveReport, setSuspended } from "./actions";
+import { deleteInvite, inviteStore, resolveReport, setNotice, setSuspended } from "./actions";
 
 export const metadata: Metadata = { title: "Administração", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -14,20 +15,37 @@ type Row = { id: string; slug: string; name: string; owner_email: string | null;
 type Inv = { email: string; slug: string; name: string; created_at: string };
 type Rep = { id: string; store_name: string; slug: string; message: string; contact: string; created_at: string; resolved: boolean; source: "buyer" | "store" };
 
-export default async function Admin() {
+export default async function Admin({ searchParams }: { searchParams: Promise<{ q?: string; f?: string }> }) {
+  const sp = await searchParams;
   const sb = await supabase();
   const { data: u } = await sb.auth.getUser();
   if (!u.user) redirect("/entrar");
   const { data: ok } = await sb.rpc("is_admin");
   if (!ok) notFound();
-  const [o, r, iv] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_reports"), sb.rpc("admin_invites")]);
+  const [o, r, iv, rec, nt] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_reports"), sb.rpc("admin_invites"), sb.rpc("admin_month_received"), sb.rpc("admin_notice")]);
+  const notice = ((nt.data ?? []) as { message: string; active: boolean }[])[0] ?? { message: "", active: false };
   const invites = (iv.data ?? []) as Inv[];
   const stores = (o.data ?? []) as Row[];
   const reports = (r.data ?? []) as Rep[];
   const sum = (k: keyof Row) => stores.reduce((s, x) => s + Number(x[k]), 0);
   const open = reports.filter((x) => !x.resolved);
+  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const in7 = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date(Date.now() + 7 * 86400_000));
+  const overdue = stores.filter((x) => x.paid_until && x.paid_until < today);
+  const soon = stores.filter((x) => x.paid_until && x.paid_until >= today && x.paid_until <= in7);
+  const expected = stores.filter((x) => !x.suspended).reduce((t, x) => t + Number(x.price ?? 0), 0);
+  const q = (sp.q ?? "").trim().toLowerCase();
+  const f = sp.f ?? "todas";
+  const shown = stores.filter((x) => {
+    if (q && !`${x.name} ${x.slug} ${x.owner_email ?? ""}`.toLowerCase().includes(q)) return false;
+    if (f === "vencidas") return overdue.includes(x);
+    if (f === "vencem") return soon.includes(x);
+    if (f === "suspensas") return x.suspended;
+    return true;
+  });
+  const fmtDate = (d: string) => new Date(`${d}T12:00:00-03:00`).toLocaleDateString("pt-BR");
   return (
-    <main className="app-theme admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
+    <main className="app-theme admin-page" style={await adminStyle(sb)}><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
       <AdminNav current="lojas" />
       <div className="kpis">
         <div className="kpi"><small>Lojas</small><strong>{stores.length}</strong></div>
@@ -35,7 +53,25 @@ export default async function Admin() {
         <div className="kpi"><small>Pedidos (7 dias)</small><strong>{sum("orders_7d")}</strong></div>
         <div className="kpi"><small>Clientes</small><strong>{sum("customers")}</strong></div>
         <div className="kpi"><small>Avisos abertos</small><strong>{open.length}</strong></div>
+        <div className="kpi"><small>Previsto por mês</small><strong>{money(expected)}</strong></div>
+        <div className="kpi"><small>Recebido no mês</small><strong>{money(Number(rec.data ?? 0))}</strong></div>
       </div>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Cobrança</h2>
+        {overdue.length + soon.length === 0 && <p className="muted">Nenhuma loja vencida ou vencendo nos próximos 7 dias.</p>}
+        {overdue.map((x) => <div key={x.id} className="bill-row"><span><span className="badge rejected">Vencida</span> <b>{x.name}</b> <span className="muted">· venceu em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></div>)}
+        {soon.map((x) => <div key={x.id} className="bill-row"><span><span className="badge pending">Vence em breve</span> <b>{x.name}</b> <span className="muted">· vence em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></div>)}
+      </section>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Comunicado para lojistas</h2>
+        <p className="muted">Aparece no topo do painel de todas as lojas enquanto estiver ligado. Use para avisar de manutenção ou novidades.</p>
+        <AForm action={setNotice} submit="Salvar comunicado">
+          <div className="field"><label htmlFor="nm">Mensagem (até 300 letras)<textarea id="nm" name="message" rows={2} maxLength={300} defaultValue={notice.message} /></label></div>
+          <label className="check"><input type="checkbox" name="active" defaultChecked={notice.active} /> Mostrar para os lojistas agora</label>
+        </AForm>
+      </section>
 
       <section className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>Novo cliente</h2>
@@ -59,11 +95,16 @@ export default async function Admin() {
       </section>
 
       <section className="card" style={{ overflowX: "auto", marginBottom: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Lojas</h2>
+        <h2 style={{ marginTop: 0 }}>Lojas ({shown.length})</h2>
+        <form method="get" className="admin-filter">
+          <input name="q" defaultValue={sp.q ?? ""} placeholder="Buscar por nome, endereço ou e-mail" aria-label="Buscar loja" />
+          <select name="f" defaultValue={f} aria-label="Filtro"><option value="todas">Todas</option><option value="vencidas">Vencidas</option><option value="vencem">Vencem em 7 dias</option><option value="suspensas">Suspensas</option></select>
+          <button className="btn ghost sm">Filtrar</button>
+        </form>
         <table className="table">
           <thead><tr><th>Loja</th><th>Dono</th><th>Plano</th><th>Vence</th><th>Pedidos</th><th>30 d</th><th>Avisos</th><th /></tr></thead>
           <tbody>
-            {stores.map((s) => (
+            {shown.map((s) => (
               <tr key={s.id}>
                 <td><a href={`https://${s.slug}.getspoor.tech`} target="_blank" rel="noopener"><b>{s.name}</b></a><div className="muted">{s.slug}.getspoor.tech{s.suspended ? " · suspensa" : ""}</div></td>
                 <td>{s.owner_email ?? "—"}</td>
@@ -73,7 +114,7 @@ export default async function Admin() {
                 <td style={{ whiteSpace: "nowrap" }}><a className="btn ghost sm" href={`/admin/lojas/${s.id}`}>Gerenciar</a> <form action={setSuspended} style={{ display: "inline" }}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="value" value={s.suspended ? "0" : "1"} /><button className={`btn sm ${s.suspended ? "" : "danger"}`}>{s.suspended ? "Reativar" : "Suspender"}</button></form></td>
               </tr>
             ))}
-            {!stores.length && <tr><td colSpan={8} className="muted">Nenhuma loja ainda.</td></tr>}
+            {!shown.length && <tr><td colSpan={8} className="muted">Nenhuma loja encontrada.</td></tr>}
           </tbody>
         </table>
       </section>

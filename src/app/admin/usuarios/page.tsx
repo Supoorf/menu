@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { dateTime } from "@/lib/format";
+import { adminStyle } from "@/app/admin/theme";
 import { AdminNav } from "../nav";
 import { sendReset, setAdmin } from "../actions";
 
@@ -18,7 +19,7 @@ export default async function Usuarios() {
   const { data } = await sb.rpc("admin_users");
   const users = (data ?? []) as U[];
   return (
-    <main className="app-theme admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
+    <main className="app-theme admin-page" style={await adminStyle(sb)}><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
       <AdminNav current="usuarios" />
       <section className="card" style={{ overflowX: "auto" }}>
         <h2 style={{ marginTop: 0 }}>Contas ({users.length})</h2>

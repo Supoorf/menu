@@ -57,3 +57,28 @@ export async function sendReset(f: FormData) {
   await anon.auth.resetPasswordForEmail(v(f, "email"), { redirectTo: `${SITE}/auth/callback?next=/redefinir` });
   revalidatePath("/admin/usuarios");
 }
+
+export async function addPayment(_: R, f: FormData): Promise<R> {
+  const amount = Number(v(f, "amount").replace(",", "."));
+  const months = Math.floor(Number(v(f, "months") || 1));
+  if (!Number.isFinite(amount) || amount < 0 || amount > 100000) return { error: "Valor inválido." };
+  if (!Number.isFinite(months) || months < 1 || months > 24) return { error: "Escolha de 1 a 24 meses." };
+  const { error } = await (await supabase()).rpc("admin_add_payment", { p_store: v(f, "id"), p_amount: amount, p_months: months, p_note: v(f, "note") });
+  revalidatePath("/admin", "layout");
+  return error ? { error: "Não foi possível registrar o pagamento." } : { ok: "Pagamento registrado e vencimento atualizado." };
+}
+
+export async function setNotice(_: R, f: FormData): Promise<R> {
+  const msg = v(f, "message").slice(0, 300);
+  const active = v(f, "active") === "on";
+  if (active && !msg) return { error: "Escreva a mensagem antes de publicar." };
+  const { error } = await (await supabase()).rpc("admin_set_notice", { p_message: msg, p_active: active });
+  revalidatePath("/painel", "layout"); revalidatePath("/admin");
+  return error ? { error: "Não foi possível salvar o comunicado." } : { ok: active ? "Comunicado publicado para todos os lojistas." : "Comunicado salvo e desligado." };
+}
+
+export async function saveAdminTheme(_: R, f: FormData): Promise<R> {
+  const { error } = await (await supabase()).rpc("admin_set_theme", { p_color: v(f, "panel"), p_bg: v(f, "panelBg") });
+  revalidatePath("/admin", "layout");
+  return error ? { error: "Escolha opções válidas." } : { ok: "Aparência salva." };
+}

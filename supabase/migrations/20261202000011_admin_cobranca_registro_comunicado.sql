@@ -1,0 +1,4 @@
+-- Aplicada via MCP. Resumo:
+-- admin_log + triggers (plano, suspensão, convites, administradores) e admin_activity();
+-- payments + admin_add_payment / admin_payments / admin_month_received;
+-- platform_notice + admin_notice / admin_set_notice / current_notice (aviso no painel dos lojistas).

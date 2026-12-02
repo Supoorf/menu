@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { dateTime, money } from "@/lib/format";
+import { adminStyle } from "@/app/admin/theme";
 import { AdminNav } from "../../nav";
 import { AForm } from "../../form";
-import { addDays, setBilling, setSuspended } from "../../actions";
+import { addPayment, setBilling, setSuspended } from "../../actions";
 
 export const metadata: Metadata = { title: "Loja · Administração", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -32,8 +33,10 @@ export default async function Loja({ params }: { params: Promise<{ id: string }>
   const d = data as Detail | null;
   if (!d?.store) notFound();
   const b = d.billing;
+  const { data: pay } = await sb.rpc("admin_payments", { p_store: id });
+  const payments = (pay ?? []) as { paid_at: string; amount: number; months: number; note: string; created_by: string }[];
   return (
-    <main className="app-theme admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
+    <main className="app-theme admin-page" style={await adminStyle(sb)}><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
       <AdminNav current="lojas" />
       <p><Link href="/admin">← Todas as lojas</Link></p>
       <h1 style={{ fontFamily: "var(--font-display)", marginBottom: 4 }}>{d.store.name}</h1>
@@ -50,10 +53,29 @@ export default async function Loja({ params }: { params: Promise<{ id: string }>
           </div>
           <p className="muted">Deixe a data em branco para não ter vencimento. Passando da data, o cardápio sai do ar e não recebe pedidos.</p>
         </AForm>
-        <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-          <form action={addDays}><input type="hidden" name="id" value={id} /><input type="hidden" name="days" value="30" /><button className="btn ghost sm">Registrar pagamento (+30 dias)</button></form>
+        <div style={{ marginTop: 12 }}>
           <form action={setSuspended}><input type="hidden" name="id" value={id} /><input type="hidden" name="value" value={d.store.suspended ? "0" : "1"} /><button className={`btn sm ${d.store.suspended ? "" : "danger"}`}>{d.store.suspended ? "Reativar loja" : "Suspender loja"}</button></form>
         </div>
+      </section>
+
+      <section className="card" style={{ marginBottom: 16, overflowX: "auto" }}>
+        <h2 style={{ marginTop: 0 }}>Pagamentos</h2>
+        <AForm action={addPayment} submit="Registrar pagamento" reset>
+          <input type="hidden" name="id" value={id} />
+          <div className="grid2">
+            <div className="field"><label htmlFor="pa">Valor recebido (R$)<input id="pa" name="amount" inputMode="decimal" defaultValue={b && Number(b.price) > 0 ? String(b.price).replace(".", ",") : ""} required /></label></div>
+            <div className="field"><label htmlFor="pm">Meses pagos<input id="pm" name="months" type="number" min={1} max={24} defaultValue={1} required /></label></div>
+            <div className="field"><label htmlFor="pn">Observação (opcional)<input id="pn" name="note" maxLength={200} placeholder="Ex.: Pix, comprovante 123" /></label></div>
+          </div>
+          <p className="muted">O vencimento avança a partir de hoje ou da data atual de vencimento, o que for mais longe.</p>
+        </AForm>
+        <table className="table" style={{ marginTop: 14 }}>
+          <thead><tr><th>Data</th><th>Valor</th><th>Meses</th><th>Observação</th><th>Por</th></tr></thead>
+          <tbody>
+            {payments.map((p, i) => <tr key={i}><td>{new Date(`${p.paid_at}T12:00:00-03:00`).toLocaleDateString("pt-BR")}</td><td>{money(Number(p.amount))}</td><td>{p.months}</td><td className="muted">{p.note || "—"}</td><td className="muted">{p.created_by || "—"}</td></tr>)}
+            {!payments.length && <tr><td colSpan={5} className="muted">Nenhum pagamento registrado.</td></tr>}
+          </tbody>
+        </table>
       </section>
 
       <p className="muted">Visão somente leitura da loja, para suporte.</p>
