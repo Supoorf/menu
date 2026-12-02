@@ -395,3 +395,10 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .stock.few{background:#78350f;color:#fff}
 .store .item:has(.stock.out) .thumb{opacity:.45}
 .add:disabled,.qty button:disabled{opacity:.4;cursor:not-allowed}
+
+/* saúde */
+.health-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.health-dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:7px}
+.health-dot.ok{background:#22c55e}
+.health-dot.warn{background:#f59e0b}
+.health-items{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}

@@ -22,7 +22,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   if (!u.user) redirect("/entrar");
   const { data: ok } = await sb.rpc("is_admin");
   if (!ok) notFound();
-  const [o, r, iv, rec, nt] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_reports"), sb.rpc("admin_invites"), sb.rpc("admin_month_received"), sb.rpc("admin_notice")]);
+  const [o, r, iv, rec, nt, ct] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_reports"), sb.rpc("admin_invites"), sb.rpc("admin_month_received"), sb.rpc("admin_notice"), sb.rpc("admin_billing_contacts")]);
+  const contacts = new Map(((ct.data ?? []) as { store_id: string; whatsapp: string }[]).map((c) => [c.store_id, c.whatsapp]));
   const notice = ((nt.data ?? []) as { message: string; active: boolean }[])[0] ?? { message: "", active: false };
   const invites = (iv.data ?? []) as Inv[];
   const stores = (o.data ?? []) as Row[];
@@ -43,6 +44,12 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     if (f === "suspensas") return x.suspended;
     return true;
   });
+  const wa = (x: Row, late: boolean) => {
+    const num = (contacts.get(x.id) ?? "").replace(/\D/g, "");
+    if (!num) return null;
+    const txt = late ? `Olá! O plano da loja ${x.name} venceu em ${new Date(`${x.paid_until}T12:00:00-03:00`).toLocaleDateString("pt-BR")}. Posso te ajudar a regularizar?` : `Olá! O plano da loja ${x.name} vence em ${new Date(`${x.paid_until}T12:00:00-03:00`).toLocaleDateString("pt-BR")}. Posso te passar os dados para renovar?`;
+    return `https://wa.me/${num}?text=${encodeURIComponent(txt)}`;
+  };
   const fmtDate = (d: string) => new Date(`${d}T12:00:00-03:00`).toLocaleDateString("pt-BR");
   return (
     <main className="app-theme admin-page" style={await adminStyle(sb)}><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
@@ -60,8 +67,8 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
       <section className="card" style={{ marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>Cobrança</h2>
         {overdue.length + soon.length === 0 && <p className="muted">Nenhuma loja vencida ou vencendo nos próximos 7 dias.</p>}
-        {overdue.map((x) => <div key={x.id} className="bill-row"><span><span className="badge rejected">Vencida</span> <b>{x.name}</b> <span className="muted">· venceu em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></div>)}
-        {soon.map((x) => <div key={x.id} className="bill-row"><span><span className="badge pending">Vence em breve</span> <b>{x.name}</b> <span className="muted">· vence em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></div>)}
+        {overdue.map((x) => <div key={x.id} className="bill-row"><span><span className="badge rejected">Vencida</span> <b>{x.name}</b> <span className="muted">· venceu em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><span style={{ display: "flex", gap: 6 }}>{wa(x, true) && <a className="btn ghost sm" href={wa(x, true)!} target="_blank" rel="noopener">Cobrar no WhatsApp</a>}<a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></span></div>)}
+        {soon.map((x) => <div key={x.id} className="bill-row"><span><span className="badge pending">Vence em breve</span> <b>{x.name}</b> <span className="muted">· vence em {fmtDate(x.paid_until!)} · {x.owner_email ?? "—"}</span></span><span style={{ display: "flex", gap: 6 }}>{wa(x, false) && <a className="btn ghost sm" href={wa(x, false)!} target="_blank" rel="noopener">Avisar no WhatsApp</a>}<a className="btn ghost sm" href={`/admin/lojas/${x.id}`}>Registrar pagamento</a></span></div>)}
       </section>
 
       <section className="card" style={{ marginBottom: 16 }}>

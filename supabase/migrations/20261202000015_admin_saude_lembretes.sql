@@ -1,0 +1,2 @@
+-- Aplicada via MCP: reminder_log, billing_reminders(p_secret) (exige app_secrets name='cron'),
+-- admin_billing_contacts() e admin_health().
