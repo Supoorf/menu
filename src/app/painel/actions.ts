@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireStore } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
+import { RESERVED } from "@/lib/domain";
 import type { Hours, OrderStatus } from "@/lib/types";
 
 export type Result = { error?: string; ok?: string } | null;
@@ -27,6 +28,7 @@ export async function saveStore(_: Result, f: FormData): Promise<Result> {
     const { sb, user, store } = await requireStore(true);
     const slug = text(f, "slug").toLowerCase();
     if (!/^[a-z0-9-]{2,40}$/.test(slug)) return { error: "O link deve ter de 2 a 40 letras minúsculas, números ou hífen." };
+    if (RESERVED.has(slug)) return { error: "Esse link é reservado. Escolha outro." };
     const whatsapp = text(f, "whatsapp").replace(/\D/g, "");
     if (whatsapp && !/^55\d{10,11}$/.test(whatsapp)) return { error: "WhatsApp no formato 55 + DDD + número (ex.: 5518999999999)." };
     const hours: Hours = {};

@@ -1,8 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { subdomainOf } from "@/lib/domain";
 
 // Renova a sessão do lojista e protege /painel.
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const sub = subdomainOf(request.headers.get("host"));
+  if (sub && path === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${sub}`;
+    return NextResponse.rewrite(url);
+  }
+  if (!path.startsWith("/painel") && path !== "/entrar") return NextResponse.next();
   let response = NextResponse.next({ request });
   const sb = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
     cookies: {
@@ -19,4 +28,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/painel/:path*", "/entrar"] };
+export const config = { matcher: ["/", "/painel/:path*", "/entrar"] };

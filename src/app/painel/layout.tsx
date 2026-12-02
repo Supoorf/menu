@@ -16,7 +16,7 @@ export default async function PainelLayout({ children }: { children: React.React
         </div>
       </aside>
       <main className="content">
-        <header className="content-top"><strong>{store?.name ?? "Nova loja"}</strong>{store && <span className="muted">menu.getspoor.tech/{store.slug}</span>}</header>
+        <header className="content-top"><strong>{store?.name ?? "Nova loja"}</strong>{store && <span className="muted">{store.slug}.getspoor.tech</span>}</header>
         {children}
       </main>
     </div>

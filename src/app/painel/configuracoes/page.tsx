@@ -17,7 +17,7 @@ export default async function Configuracoes() {
         <ActionForm action={saveStore} submit="Salvar configurações">
           <div className="grid2">
             <div className="field"><label>Nome da loja<input name="name" defaultValue={store?.name ?? ""} required /></label></div>
-            <div className="field"><label>Link do cardápio (menu.getspoor.tech/…)<input name="slug" defaultValue={store?.slug ?? ""} placeholder="minha-loja" required /></label></div>
+            <div className="field"><label>Endereço da loja (nome.getspoor.tech)<input name="slug" defaultValue={store?.slug ?? ""} placeholder="minha-loja" required /></label></div>
             <div className="field"><label>WhatsApp (55 + DDD + número)<input name="whatsapp" inputMode="numeric" defaultValue={store?.whatsapp ?? ""} placeholder="5518999999999" /></label></div>
             <div className="field"><label>Instagram (sem @)<input name="instagram" defaultValue={store?.instagram ?? ""} /></label></div>
             <div className="field"><label>Logo<input name="logo" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
