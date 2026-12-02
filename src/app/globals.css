@@ -388,3 +388,10 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .admin-filter input{flex:1;min-width:200px}
 .notice{margin:0 0 12px;padding:12px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent-soft);color:#fff}
 .check{display:flex;gap:8px;align-items:center;margin:4px 0 12px}
+
+/* estoque */
+.stock{display:inline-block;margin-top:6px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;width:fit-content}
+.stock.out{background:#7f1d1d;color:#fff}
+.stock.few{background:#78350f;color:#fff}
+.store .item:has(.stock.out) .thumb{opacity:.45}
+.add:disabled,.qty button:disabled{opacity:.4;cursor:not-allowed}

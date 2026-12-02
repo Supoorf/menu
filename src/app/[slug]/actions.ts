@@ -16,6 +16,7 @@ function friendly(msg: string): string {
   if (m.includes("invalid_option_count")) return `Escolha as opções obrigatórias de “${msg.split("invalid_option_count:")[1]?.split("\n")[0]?.trim() ?? "um item"}”.`;
   if (m.includes("invalid_option")) return "Uma das opções escolhidas não está mais disponível. Atualize a página.";
   if (m.includes("invalid_product")) return "Um item do carrinho não está mais disponível. Atualize a página.";
+  if (m.includes("out_of_stock")) return "Um dos itens acabou de esgotar ou não tem a quantidade pedida. Atualize a página e ajuste o carrinho.";
   if (m.includes("below_min_order")) return "O pedido não atingiu o valor mínimo da loja.";
   if (m.includes("invalid_coupon")) return "Cupom inválido ou expirado.";
   if (m.includes("invalid_zone")) return "Escolha o seu bairro para a entrega.";

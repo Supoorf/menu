@@ -29,10 +29,21 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
   const subtotal = lines.reduce((s, l) => s + l.unit * l.qty, 0);
   const count = lines.reduce((n, l) => n + l.qty, 0);
   const qtyOf = (id: string) => lines.filter((l) => l.productId === id).reduce((n, l) => n + l.qty, 0);
-  const bump = (key: string, d: number) => setLines((ls) => ls.flatMap((l) => (l.key === key ? (l.qty + d > 0 ? [{ ...l, qty: Math.min(99, l.qty + d) }] : []) : [l])));
+  const bump = (key: string, d: number) => setLines((ls) => ls.flatMap((l) => {
+    if (l.key !== key) return [l];
+    const prod = products.find((x) => x.id === l.productId);
+    const others = ls.filter((o) => o.productId === l.productId && o.key !== key).reduce((n, o) => n + o.qty, 0);
+    const cap = Math.min(99, prod && prod.stock !== null && prod.stock !== undefined ? Math.max(0, prod.stock - others) : 99);
+    return l.qty + d > 0 ? [{ ...l, qty: Math.min(cap, l.qty + d) }] : [];
+  }));
   const add = (line: Omit<Line, "key">) => setLines((ls) => {
     const same = ls.find((l) => l.productId === line.productId && l.notes === line.notes && l.options.map((o) => o.id).sort().join() === line.options.map((o) => o.id).sort().join());
-    return same ? ls.map((l) => (l === same ? { ...l, qty: Math.min(99, l.qty + line.qty) } : l)) : [...ls, { ...line, key: crypto.randomUUID() }];
+    const prod = products.find((x) => x.id === line.productId);
+    const inCart = ls.filter((o) => o.productId === line.productId).reduce((n, o) => n + o.qty, 0);
+    const room = prod && prod.stock !== null && prod.stock !== undefined ? Math.max(0, prod.stock - inCart) : 99;
+    const add = Math.min(line.qty, room);
+    if (add < 1) return ls;
+    return same ? ls.map((l) => (l === same ? { ...l, qty: Math.min(99, l.qty + add) } : l)) : [...ls, { ...line, qty: add, key: crypto.randomUUID() }];
   });
   useEffect(() => { if (!lines.length) setCartOpen(false); }, [lines.length]);
 
@@ -42,8 +53,9 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
     .map((c) => ({ c, items: products.filter((p) => (p.category_id ?? "") === c.id && (!t || `${p.name} ${p.description}`.toLowerCase().includes(t))) }))
     .filter((g) => g.items.length);
 
+  const left = (p: PublicProduct) => (p.stock === null || p.stock === undefined ? Infinity : p.stock);
   const onPlus = (p: PublicProduct) => {
-    if (!open) return;
+    if (!open || qtyOf(p.id) >= left(p)) return;
     if (p.groups.length) setPicking(p);
     else add({ productId: p.id, name: p.name, unit: p.price, qty: 1, options: [], notes: "" });
   };
@@ -78,13 +90,15 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
               {items.map((p) => {
                 const q = qtyOf(p.id);
                 const simple = p.groups.length === 0;
+                const out = left(p) <= 0;
+                const few = left(p) > 0 && left(p) <= 5;
                 return (
                   <div className="item" key={p.id}>
-                    <div className="info"><h3>{p.name}</h3><p>{p.description}</p><span className="price">{simple ? "" : "a partir de "}{money(p.price)}</span></div>
+                    <div className="info"><h3>{p.name}</h3><p>{p.description}</p><span className="price">{simple ? "" : "a partir de "}{money(p.price)}</span>{out && <span className="stock out">Esgotado</span>}{few && <span className="stock few">Restam {left(p)}</span>}</div>
                     <div className="thumb"><Pic src={p.image_url} label={p.name} /></div>
                     {q > 0 && simple
-                      ? <span className="qty"><button onClick={() => bump(lines.find((l) => l.productId === p.id)!.key, -1)} aria-label="Remover um">−</button><span>{q}</span><button onClick={() => bump(lines.find((l) => l.productId === p.id)!.key, 1)} aria-label="Adicionar um">+</button></span>
-                      : <button className="add" disabled={!open} onClick={() => onPlus(p)} aria-label={`Adicionar ${p.name}`}>{q > 0 ? q : "+"}</button>}
+                      ? <span className="qty"><button onClick={() => bump(lines.find((l) => l.productId === p.id)!.key, -1)} aria-label="Remover um">−</button><span>{q}</span><button disabled={q >= left(p)} onClick={() => bump(lines.find((l) => l.productId === p.id)!.key, 1)} aria-label="Adicionar um">+</button></span>
+                      : <button className="add" disabled={!open || out} onClick={() => onPlus(p)} aria-label={`Adicionar ${p.name}`}>{q > 0 ? q : "+"}</button>}
                   </div>
                 );
               })}
@@ -100,14 +114,14 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
 
       <Footer store={store} />
 
-      {picking && <Picker product={picking} onClose={() => setPicking(null)} onAdd={(l) => { add(l); setPicking(null); }} />}
+      {picking && <Picker product={picking} inCartQty={qtyOf(picking.id)} onClose={() => setPicking(null)} onAdd={(l) => { add(l); setPicking(null); }} />}
       {cartOpen && <Checkout slug={store.slug} store={store} zones={zones} lines={lines} subtotal={subtotal} bump={bump} onClose={() => setCartOpen(false)} onDone={(r) => { setDone(r); setLines([]); setCartOpen(false); }} />}
       {done && <Done store={store} result={done} onClose={() => setDone(null)} />}
     </div>
   );
 }
 
-function Picker({ product, onClose, onAdd }: { product: PublicProduct; onClose: () => void; onAdd: (l: Omit<Line, "key">) => void }) {
+function Picker({ product, inCartQty, onClose, onAdd }: { product: PublicProduct; inCartQty: number; onClose: () => void; onAdd: (l: Omit<Line, "key">) => void }) {
   const [sel, setSel] = useState<Record<string, string[]>>({});
   const [qty, setQty] = useState(1);
   const [notes, setNotes] = useState("");
@@ -140,7 +154,7 @@ function Picker({ product, onClose, onAdd }: { product: PublicProduct; onClose: 
         ))}
         <div className="field"><label htmlFor="pnotes">Observação</label><input id="pnotes" value={notes} maxLength={200} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: sem cebola" /></div>
         <div className="row-btns" style={{ justifyContent: "space-between", alignItems: "center" }}>
-          <span className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Menos">−</button><span>{qty}</span><button onClick={() => setQty(Math.min(99, qty + 1))} aria-label="Mais">+</button></span>
+          <span className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Menos">−</button><span>{qty}</span><button onClick={() => setQty(Math.min(99, Math.max(1, (product.stock === null || product.stock === undefined ? 99 : product.stock) - inCartQty), qty + 1))} aria-label="Mais">+</button></span>
           <button className="btn" disabled={!valid} onClick={() => onAdd({ productId: product.id, name: product.name, unit, qty, options: chosen.map((o) => ({ id: o.id, name: o.name })), notes: notes.trim() })}>
             Adicionar {money(unit * qty)}
           </button>

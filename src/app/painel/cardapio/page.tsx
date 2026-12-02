@@ -13,6 +13,7 @@ function ProductForm({ categories, groups, product, linked }: { categories: Cate
         <div className="field"><label>Preço (R$)<input name="price" inputMode="decimal" defaultValue={product?.price ?? ""} required /></label></div>
         <div className="field"><label>Categoria
           <select name="category_id" defaultValue={product?.category_id ?? ""}><option value="">Sem categoria</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label></div>
+        <div className="field"><label>Estoque <span className="muted">· unidades; vazio = sem controle</span><input name="stock" type="number" min={0} max={100000} inputMode="numeric" defaultValue={product?.stock ?? ""} placeholder="Ex.: 12" /></label></div>
         <div className="field"><label>Foto <span className="muted">· quadrada, 800×800 px</span><input name="image" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
       </div>
       <div className="field"><label>Descrição<textarea name="description" rows={2} defaultValue={product?.description ?? ""} /></label></div>
@@ -105,7 +106,7 @@ export default async function Cardapio() {
           <details className="edit prow" style={{ display: "block", flex: 1, minWidth: 0 }}>
             <summary style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div className="thumb" style={{ width: 56, height: 56, borderRadius: 10, fontSize: 18 }}>{p.image_url ? <img src={p.image_url} alt="" /> : p.name.slice(0, 2).toUpperCase()}</div>
-              <div className="n" style={{ flex: 1, minWidth: 0 }}>{p.name}<small style={{ color: "var(--muted)", display: "block" }}>{money(p.price)} · {catName.get(p.category_id ?? "") ?? "Sem categoria"}{p.active ? "" : " · oculto"}</small></div>
+              <div className="n" style={{ flex: 1, minWidth: 0 }}>{p.name}<small style={{ color: "var(--muted)", display: "block" }}>{money(p.price)} · {catName.get(p.category_id ?? "") ?? "Sem categoria"}{p.active ? "" : " · oculto"}{p.stock !== null && p.stock !== undefined ? (p.stock === 0 ? " · ESGOTADO" : ` · estoque: ${p.stock}`) : ""}</small></div>
               <span className="btn ghost sm">Editar</span>
             </summary>
             <ProductForm categories={categories} groups={groups} product={p} linked={linkSet.get(p.id)} />

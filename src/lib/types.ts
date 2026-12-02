@@ -4,7 +4,7 @@ export type Store = {
   open_text: string; info: string[]; payments: string[]; service_types: string[]; hours: Hours; min_order: number; delivery_fee: number; accepting_orders: boolean; suspended: boolean; custom_domain: string | null; domain_verified: boolean; theme: Record<string, unknown>;
 };
 export type Category = { id: string; store_id: string; name: string; position: number };
-export type Product = { id: string; store_id: string; category_id: string | null; name: string; description: string; price: number; image_url: string; active: boolean; position: number };
+export type Product = { id: string; store_id: string; category_id: string | null; name: string; description: string; price: number; image_url: string; active: boolean; position: number; stock: number | null };
 export type OptionGroup = { id: string; store_id: string; name: string; min_select: number; max_select: number; position: number };
 export type Option = { id: string; group_id: string; name: string; price_delta: number; active: boolean; position: number };
 export type Zone = { id: string; store_id: string; name: string; fee: number; position: number };

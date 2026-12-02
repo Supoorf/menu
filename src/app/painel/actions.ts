@@ -80,6 +80,13 @@ export async function saveProduct(_: Result, f: FormData): Promise<Result> {
     const name = text(f, "name"), price = num(f, "price");
     if (!name || !Number.isFinite(price) || price < 0) return { error: "Informe o nome e um preço válido." };
     const row: Record<string, unknown> = { name, description: text(f, "description"), price, category_id: text(f, "category_id") || null, active: f.get("active") === "on" };
+    const stockRaw = text(f, "stock");
+    if (stockRaw === "") row.stock = null;
+    else {
+      const st = Math.floor(Number(stockRaw));
+      if (!Number.isFinite(st) || st < 0 || st > 100000) return { error: "O estoque deve ser um número de 0 a 100000, ou deixe em branco para não controlar." };
+      row.stock = st;
+    }
     const img = await upload(sb, user.id, f.get("image"));
     if (img) row.image_url = img;
     const id = text(f, "id");
