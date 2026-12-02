@@ -153,6 +153,7 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
   slug: string; store: PublicStore; zones: Zone[]; lines: Line[]; subtotal: number; bump: (k: string, d: number) => void; onClose: () => void;
   onDone: (r: PlaceResult & { ok: true; pendingAddress?: boolean }) => void;
 }) {
+  const [showAddr, setShowAddr] = useState(false);
   const [f, setF] = useState({ name: "", phone: "", address: "", zone: "", pay: store.payments[0] ?? "", change: "", notes: "", coupon: "" });
   const [type, setType] = useState<"delivery" | "pickup">(store.service_types.includes("delivery") ? "delivery" : "pickup");
   const [disc, setDisc] = useState<{ code: string; amount: number } | null>(null);
@@ -160,7 +161,7 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) setF((x) => ({ ...x, name: s.name ?? "", phone: s.phone ?? "", address: s.address ?? "" })); } catch { /* sem armazenamento */ } }, []);
+  useEffect(() => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) setF((x) => ({ ...x, name: s.name ?? "", phone: s.phone ?? "", address: s.address ?? "" })); if (s?.address) setShowAddr(true); } catch { /* sem armazenamento */ } }, []);
 
   const zone = zones.find((z) => z.id === f.zone);
   const fee = type === "delivery" ? zone?.fee ?? 0 : 0;
@@ -215,7 +216,16 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
           <>
             {zones.length > 0 && <div className="field"><label htmlFor="czone">Bairro</label>
               <select id="czone" value={f.zone} onChange={(e) => setF({ ...f, zone: e.target.value })}><option value="">Escolha seu bairro</option>{zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {money(z.fee)}</option>)}</select></div>}
-            <div className="field"><label htmlFor="addr">Endereço completo (opcional)</label><input id="addr" autoComplete="street-address" placeholder="Rua, número, complemento" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /><small className="muted">Se preferir, deixe em branco e combine a entrega pelo WhatsApp.</small></div>
+            {showAddr ? (
+              <div className="field"><label htmlFor="addr">Endereço completo</label>
+                <input id="addr" autoComplete="street-address" placeholder="Rua, número, complemento" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} autoFocus />
+                <button type="button" className="addr-link" onClick={() => { setShowAddr(false); setF((x) => ({ ...x, address: "" })); }}>Remover endereço</button></div>
+            ) : (
+              <div className="field">
+                <button type="button" className="addr-add" onClick={() => setShowAddr(true)}><span aria-hidden="true">+</span> Adicionar endereço</button>
+                <small className="muted">Sem endereço? Tudo bem: o pedido vai com seu nome e WhatsApp e a entrega é combinada por lá.</small>
+              </div>
+            )}
           </>
         )}
         {store.payments.length > 0 && <div className="field"><label htmlFor="pay">Pagamento</label>

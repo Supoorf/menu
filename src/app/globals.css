@@ -349,3 +349,7 @@ body:has(.app-theme){background:#000;padding-bottom:0}
   .side-menu .side-foot{display:flex}
 }
 .shell{grid-template-rows:auto 1fr}@media(min-width:860px){.shell{grid-template-rows:none}}
+.addr-add{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;border-radius:var(--r,14px);border:1px dashed var(--line);background:transparent;color:var(--fg);font-weight:600;font-size:15px;text-align:left}
+.addr-add span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-size:18px;line-height:1}
+.addr-add+small{display:block;margin-top:6px}
+.addr-link{background:none;border:0;padding:6px 0 0;color:var(--muted);font-size:13px;text-decoration:underline;text-align:left}
