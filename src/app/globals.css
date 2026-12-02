@@ -382,3 +382,9 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .auth-foot{margin:22px 0 0;text-align:center;font-size:13px;color:var(--muted)}
 .auth .auth-form{max-width:420px;margin-inline:auto}
 .auth .matrix-list{max-width:420px;margin-inline:auto}
+
+/* textos da página de entrada em branco */
+.auth-features p,.auth-steps small,.auth-foot,.auth .auth-sub{color:#fff}
+.auth-features h3,.auth-steps strong,.auth-info h2{color:#fff}
+.matrix-list{color:#fff}
+.matrix-list li::before{color:#ff8a97}
