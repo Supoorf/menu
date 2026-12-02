@@ -6,19 +6,6 @@ import { entrar, esqueciSenha } from "./actions";
 
 const perks = ["Cardápio com seu link e sua marca", "Pedidos direto no seu WhatsApp", "Produtos, fotos e preços em um painel simples", "Funciona no celular e no computador"];
 
-const features = [
-  { t: "Link e domínio próprios", d: "Seu cardápio em nome.getspoor.tech ou no seu próprio domínio, com HTTPS." },
-  { t: "Pedidos no WhatsApp", d: "O cliente monta o pedido e ele chega pronto na sua conversa, com nome e contato salvos." },
-  { t: "Painel de pedidos", d: "Acompanhe cada pedido por etapa: pendente, em preparo, a caminho e finalizado." },
-  { t: "Entrega sob controle", d: "Taxa única ou por bairro, pedido mínimo, retirada no local e horário de funcionamento." },
-  { t: "Cupons e clientes", d: "Crie cupons de desconto e veja quem compra, quanto gasta e quando voltou." },
-  { t: "Relatórios de vendas", d: "Vendas por dia, ticket médio e quantidade de pedidos em 7, 30 ou 90 dias." },
-  { t: "Cardápio do seu jeito", d: "Escolha layout, cores, fontes e o botão de adicionar. Cada loja com a sua cara." },
-  { t: "Painel no celular", d: "Veja pedidos e edite o cardápio de qualquer lugar, sem instalar aplicativo." },
-  { t: "Ligue e desligue produtos", d: "Acabou um item? Um toque tira ele do cardápio, sem apagar nada." },
-];
-const steps = [["1", "Crie sua conta", "Leva um minuto."], ["2", "Monte o cardápio", "Categorias, produtos, fotos e preços."], ["3", "Divulgue o link", "Receba os pedidos no WhatsApp."]];
-
 export default function Entrar() {
   const [state, action, pending] = useActionState(entrar, null);
   const [fstate, faction, fpending] = useActionState(esqueciSenha, null);
@@ -31,7 +18,6 @@ export default function Entrar() {
     <main className="auth app-theme">
       <MatrixRain />
       <div className="auth-wrap">
-        <div className="auth-main">
         <Wordmark tagline="Cardápio digital" />
         <section className="auth-form">
           {forgot ? (
@@ -71,13 +57,6 @@ export default function Entrar() {
           )}
         </section>
         <MatrixList items={perks} />
-        </div>
-        <section className="auth-info" aria-label="Como funciona">
-          <h2>Tudo para vender pelo link</h2>
-          <ol className="auth-steps">{steps.map(([n, t, d]) => <li key={n}><b>{n}</b><span><strong>{t}</strong><small>{d}</small></span></li>)}</ol>
-          <div className="auth-features">{features.map((f) => <article key={f.t}><h3>{f.t}</h3><p>{f.d}</p></article>)}</div>
-          <p className="auth-foot">Para negócios que vendem pelo WhatsApp: lanchonetes, restaurantes, doceiras, barbearias, lojas e muito mais.</p>
-        </section>
       </div>
     </main>
   );
