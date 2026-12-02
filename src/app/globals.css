@@ -291,3 +291,15 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .layout-pick button small{color:var(--muted);font-size:12px}
 .layout-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
 .layout-pick button[aria-pressed="true"] svg{color:var(--link)}
+
+/* modelos prontos e personalização recolhida */
+.model-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.model-pick button{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-weight:600;text-align:left}
+.model-pick button span{font-size:20px}
+.model-pick button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.adv{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:0 14px}
+.adv>summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none}
+.adv>summary::-webkit-details-marker{display:none}
+.adv>summary::after{content:"＋";float:right;color:var(--muted)}
+.adv[open]>summary::after{content:"－"}
+.adv[open]{padding-bottom:6px}

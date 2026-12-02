@@ -1,8 +1,19 @@
 "use client";
 import { useEffect, useState } from "react";
-import { CORNERS, DEFAULT_PANEL, FONT_GROUPS, FONTS, HEADERS, LAYOUTS, type Corners, type HeaderStyle, type Layout, PRESETS, onColor, panelVars, themeVars, type Theme } from "@/lib/theme";
+import { CORNERS, DEFAULT_PANEL, FONT_GROUPS, FONTS, HEADERS, LAYOUTS, type Corners, type FontKey, type HeaderStyle, type Layout, PRESETS, onColor, panelVars, themeVars, type Theme } from "@/lib/theme";
 import { ActionForm } from "../action-form";
 import { saveTheme } from "../actions";
+
+const MODELS: { name: string; emoji: string; t: { mode: "dark" | "light" | "auto"; accent: string; font: FontKey; layout: Layout; header: HeaderStyle; corners: Corners } }[] = [
+  { name: "Lanchonete", emoji: "🍔", t: { mode: "dark", accent: "#ffc800", font: "bebas", layout: "grid", header: "left", corners: "soft" } },
+  { name: "Pizzaria", emoji: "🍕", t: { mode: "dark", accent: "#e5383b", font: "abril", layout: "list", header: "left", corners: "soft" } },
+  { name: "Restaurante", emoji: "🍽️", t: { mode: "light", accent: "#a3152a", font: "playfair", layout: "list", header: "left", corners: "soft" } },
+  { name: "Doceria e café", emoji: "🧁", t: { mode: "light", accent: "#ec4899", font: "pacifico", layout: "grid", header: "center", corners: "round" } },
+  { name: "Açaí e saudável", emoji: "🥗", t: { mode: "light", accent: "#22c55e", font: "nunito", layout: "grid", header: "center", corners: "round" } },
+  { name: "Barbearia", emoji: "💈", t: { mode: "dark", accent: "#c9a227", font: "oswald", layout: "compact", header: "left", corners: "square" } },
+  { name: "Roupas e moda", emoji: "👕", t: { mode: "light", accent: "#111111", font: "cormorant", layout: "large", header: "center", corners: "square" } },
+  { name: "Mercado e geral", emoji: "🛒", t: { mode: "auto", accent: "#3b82f6", font: "modern", layout: "list", header: "left", corners: "soft" } },
+];
 
 export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
   const [mode, setMode] = useState(initial.mode ?? "auto");
@@ -12,6 +23,8 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
   const [header, setHeader] = useState<HeaderStyle>(initial.header ?? "left");
   const [corners, setCorners] = useState<Corners>(initial.corners ?? "soft");
   const [panel, setPanel] = useState(initial.panel ?? DEFAULT_PANEL);
+  const [model, setModel] = useState<string | null>(null);
+  const apply = (m: (typeof MODELS)[number]) => { const t = m.t; setModel(m.name); setMode(t.mode); setAccent(t.accent); setFont(t.font); setLayout(t.layout); setHeader(t.header); setCorners(t.corners); };
   // Prévia ao vivo: aplica a cor do painel na tela enquanto o lojista escolhe.
   useEffect(() => {
     const el = document.querySelector<HTMLElement>(".app-theme");
@@ -22,6 +35,11 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
   return (
     <ActionForm action={saveTheme} submit="Salvar aparência">
       <input type="hidden" name="mode" value={mode} /><input type="hidden" name="accent" value={accent} /><input type="hidden" name="font" value={font} /><input type="hidden" name="panel" value={panel} /><input type="hidden" name="layout" value={layout} /><input type="hidden" name="header" value={header} /><input type="hidden" name="corners" value={corners} />
+      <div className="field"><label>Escolha um modelo</label>
+        <p className="muted" style={{ margin: "0 0 8px", fontSize: 13 }}>Toque no tipo do seu negócio. Já ajustamos cores, fonte e layout. Depois dá para mudar o que quiser.</p>
+        <div className="model-pick">{MODELS.map((m) => <button type="button" key={m.name} aria-pressed={model === m.name} onClick={() => apply(m)}><span aria-hidden="true">{m.emoji}</span>{m.name}</button>)}</div></div>
+      <div className="preview"><PreviewBox vars={vars} name={name} accent={accent} layout={layout} header={header} corners={corners} /></div>
+      <details className="adv"><summary>Personalizar (opcional)</summary>
       <div className="field"><label>Modo</label>
         <div className="seg">{([["dark", "Escuro"], ["light", "Claro"], ["auto", "Automático"]] as const).map(([v, l]) => <button type="button" key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}</div></div>
       <div className="field"><label>Layout dos produtos</label>
@@ -50,7 +68,7 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
           {PRESETS.concat([{ name: "Vinho", color: DEFAULT_PANEL }]).filter((p, i, a) => a.findIndex((x) => x.color === p.color) === i).map((p) => <button type="button" key={p.color} className="swatch" style={{ background: p.color }} aria-label={p.name} aria-pressed={panel === p.color} title={p.name} onClick={() => setPanel(p.color)} />)}
           <label className="swatch custom" title="Outra cor"><input type="color" value={panel} onChange={(e) => setPanel(e.target.value)} aria-label="Escolher outra cor do painel" /></label>
         </div></div>
-      <div className="preview"><PreviewBox vars={vars} name={name} accent={accent} layout={layout} header={header} corners={corners} /></div>
+      </details>
     </ActionForm>
   );
 }
