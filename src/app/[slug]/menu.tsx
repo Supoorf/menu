@@ -166,7 +166,7 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
   useEffect(() => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) setF((x) => ({ ...x, name: s.name ?? "", phone: s.phone ?? "", address: s.address ?? "" })); if (s?.address) setShowAddr(true); } catch { /* sem armazenamento */ } }, []);
 
   const zone = zones.find((z) => z.id === f.zone);
-  const fee = type === "delivery" ? zone?.fee ?? 0 : 0;
+  const fee = type === "delivery" ? (zones.length > 0 && f.address.trim() ? zone?.fee ?? 0 : Number(store.delivery_fee ?? 0)) : 0;
   const discount = disc?.amount ?? 0;
   const total = Math.max(0, subtotal + fee - discount);
   const belowMin = subtotal < store.min_order;
@@ -216,7 +216,7 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
         <div className="field"><label htmlFor="cphone">WhatsApp (com DDD)</label><input id="cphone" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="(18) 99999-9999" /></div>
         {type === "delivery" && (
           <>
-            {zones.length > 0 && <div className="field"><label htmlFor="czone">Bairro</label>
+            {showAddr && zones.length > 0 && <div className="field"><label htmlFor="czone">Bairro</label>
               <select id="czone" value={f.zone} onChange={(e) => setF({ ...f, zone: e.target.value })}><option value="">Escolha seu bairro</option>{zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {money(z.fee)}</option>)}</select></div>}
             {showAddr ? (
               <div className="field"><label htmlFor="addr">Endereço completo</label>
@@ -239,7 +239,7 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
           {couponMsg && <span className={disc ? "ok" : "err"} role="status">{couponMsg}</span>}</div>
 
         <div className="sum"><span>Subtotal</span><span>{money(subtotal)}</span></div>
-        {type === "delivery" && <div className="sum"><span>Entrega</span><span>{zones.length && !zone ? "—" : money(fee)}</span></div>}
+        {type === "delivery" && <div className="sum"><span>Entrega</span><span>{zones.length > 0 && f.address.trim() && !zone ? "—" : fee > 0 ? money(fee) : "Grátis"}</span></div>}
         {discount > 0 && <div className="sum"><span>Desconto</span><span>−{money(discount)}</span></div>}
         <div className="total"><span>Total</span><span>{money(total)}</span></div>
         {belowMin && <p className="err">Pedido mínimo: {money(store.min_order)}.</p>}

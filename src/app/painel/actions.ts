@@ -44,7 +44,7 @@ export async function saveStore(_: Result, f: FormData): Promise<Result> {
     const row: Record<string, unknown> = {
       slug, name: text(f, "name") || "Minha loja", whatsapp, instagram: text(f, "instagram").replace(/^@/, ""), open_text: text(f, "open_text"),
       info: lines(text(f, "info")), payments: lines(text(f, "payments")), hours, service_types,
-      min_order: Math.max(0, num(f, "min_order") || 0), accepting_orders: f.get("accepting_orders") === "on",
+      min_order: Math.max(0, num(f, "min_order") || 0), delivery_fee: Math.min(1000, Math.max(0, num(f, "delivery_fee") || 0)), accepting_orders: f.get("accepting_orders") === "on",
     };
     const logo = await upload(sb, user.id, f.get("logo"));
     const cover = await upload(sb, user.id, f.get("cover"));

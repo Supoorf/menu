@@ -24,6 +24,7 @@ export default async function Configuracoes() {
             <div className="field"><label>Logo <span className="muted">· quadrada, 400×400 px</span><input name="logo" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
             <div className="field"><label>Capa <span className="muted">· faixa larga, 1200×400 px (3:1)</span><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
             <div className="field"><label>Pedido mínimo (R$)<input name="min_order" inputMode="decimal" defaultValue={store?.min_order ?? 0} /></label></div>
+            <div className="field"><label>Taxa de entrega (R$) <span className="muted">· 0 = grátis ou a combinar</span><input name="delivery_fee" inputMode="decimal" defaultValue={Number(store?.delivery_fee ?? 0)} /></label></div>
             <div className="field"><label>Aviso no topo (ex.: Entrega 30–60 min)<input name="open_text" defaultValue={store?.open_text ?? ""} /></label></div>
           </div>
           <div className="field"><label>Informações (uma por linha: cidade, tempo de entrega…)<textarea name="info" rows={3} defaultValue={(store?.info ?? []).join("\n")} /></label></div>
