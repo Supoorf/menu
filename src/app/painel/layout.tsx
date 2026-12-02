@@ -4,7 +4,7 @@ import { requireStore } from "@/lib/store";
 import { sair } from "../entrar/actions";
 import Nav from "./nav";
 import { BRAND } from "@/lib/brand";
-import { LogoTrail } from "@/components/logo-trail";
+import { LogoMark } from "@/components/logo-mark";
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
   const { sb, store } = await requireStore(true);
@@ -15,7 +15,7 @@ export default async function PainelLayout({ children }: { children: React.React
   return (
     <div className="shell app-theme">
       <aside className="side">
-        <div className="side-brand"><LogoTrail size={30} /><span>{BRAND.name}<small>{BRAND.product}</small></span></div>
+        <div className="side-brand"><LogoMark size={30} /><span>{BRAND.name}<small>{BRAND.product}</small></span></div>
         <Nav />
         <div className="side-foot">
           {store && <Link className="btn ghost" href={`/${store.slug}`} target="_blank">Ver cardápio</Link>}
