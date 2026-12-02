@@ -1,32 +1,37 @@
 "use client";
-import { useMemo, useState } from "react";
-import type { Category, Product, Store } from "@/lib/types";
+import { useEffect, useMemo, useState } from "react";
+import { initials, isOpenNow, money } from "@/lib/format";
+import type { Category, Product, Store, Zone } from "@/lib/types";
+import { placeOrder, quoteCoupon, type PlaceResult } from "./actions";
 
-const money = (v: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
-const initials = (s: string) => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+type PGroup = { id: string; name: string; min: number; max: number; options: { id: string; name: string; price: number }[] };
+export type PublicProduct = Product & { groups: PGroup[] };
+type Line = { key: string; productId: string; name: string; unit: number; qty: number; options: { id: string; name: string }[]; notes: string };
+type PublicStore = Omit<Store, "owner_id">;
+
 const Pic = ({ src, label }: { src: string; label: string }) => (src ? <img src={src} alt="" /> : <>{initials(label)}</>);
+const KEY = "cardapio-cliente";
 
-export default function Menu({ store, categories, products }: { store: Store; categories: Category[]; products: Product[] }) {
+export default function Menu({ store, categories, products, zones }: { store: PublicStore; categories: Category[]; products: PublicProduct[]; zones: Zone[] }) {
   const [cat, setCat] = useState("all");
   const [term, setTerm] = useState("");
-  const [cart, setCart] = useState<Record<string, number>>({});
-  const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"delivery" | "pickup">("delivery");
-  const [form, setForm] = useState({ name: "", addr: "", pay: store.payments[0] ?? "", obs: "" });
-  const [text, setText] = useState("");
-  const [copied, setCopied] = useState(false);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [picking, setPicking] = useState<PublicProduct | null>(null);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [open, setOpen] = useState(true);
+  const [done, setDone] = useState<(PlaceResult & { ok: true }) | null>(null);
 
-  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
-  const entries = Object.entries(cart).filter(([id]) => byId.has(id));
-  const count = entries.reduce((n, [, q]) => n + q, 0);
-  const total = entries.reduce((s, [id, q]) => s + q * byId.get(id)!.price, 0);
-  const change = (id: string, d: number) => setCart((c) => {
-    const q = Math.max(0, (c[id] ?? 0) + d);
-    const next = { ...c };
-    if (q) next[id] = q; else delete next[id];
-    if (!Object.keys(next).length) setOpen(false);
-    return next;
+  useEffect(() => { setOpen(store.accepting_orders && isOpenNow(store.hours)); }, [store.accepting_orders, store.hours]);
+
+  const subtotal = lines.reduce((s, l) => s + l.unit * l.qty, 0);
+  const count = lines.reduce((n, l) => n + l.qty, 0);
+  const qtyOf = (id: string) => lines.filter((l) => l.productId === id).reduce((n, l) => n + l.qty, 0);
+  const bump = (key: string, d: number) => setLines((ls) => ls.flatMap((l) => (l.key === key ? (l.qty + d > 0 ? [{ ...l, qty: Math.min(99, l.qty + d) }] : []) : [l])));
+  const add = (line: Omit<Line, "key">) => setLines((ls) => {
+    const same = ls.find((l) => l.productId === line.productId && l.notes === line.notes && l.options.map((o) => o.id).sort().join() === line.options.map((o) => o.id).sort().join());
+    return same ? ls.map((l) => (l === same ? { ...l, qty: Math.min(99, l.qty + line.qty) } : l)) : [...ls, { ...line, key: crypto.randomUUID() }];
   });
+  useEffect(() => { if (!lines.length) setCartOpen(false); }, [lines.length]);
 
   const t = term.trim().toLowerCase();
   const groups = [...categories, { id: "", name: "Outros", store_id: store.id, position: 999 } as Category]
@@ -34,22 +39,11 @@ export default function Menu({ store, categories, products }: { store: Store; ca
     .map((c) => ({ c, items: products.filter((p) => (p.category_id ?? "") === c.id && (!t || `${p.name} ${p.description}`.toLowerCase().includes(t))) }))
     .filter((g) => g.items.length);
 
-  function order() {
-    const items = entries.map(([id, q]) => `${q}x ${byId.get(id)!.name} — ${money(q * byId.get(id)!.price)}`).join("\n");
-    return [`*Novo pedido — ${store.name}*`, "", items, "", `*Total: ${money(total)}*`, "",
-      `Nome: ${form.name.trim() || "(não informado)"}`,
-      mode === "delivery" ? `Entrega: ${form.addr.trim() || "(endereço não informado)"}` : "Retirada no local",
-      form.pay ? `Pagamento: ${form.pay}` : "", form.obs.trim() ? `Obs.: ${form.obs.trim()}` : ""].filter(Boolean).join("\n");
-  }
-  function send() {
-    const msg = order();
-    setText(msg);
-    if (store.whatsapp) window.open(`https://wa.me/${store.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
-  }
-
-  const Qty = ({ id }: { id: string }) => (
-    <span className="qty"><button onClick={() => change(id, -1)} aria-label="Remover um">−</button><span>{cart[id]}</span><button onClick={() => change(id, 1)} aria-label="Adicionar um">+</button></span>
-  );
+  const onPlus = (p: PublicProduct) => {
+    if (!open) return;
+    if (p.groups.length) setPicking(p);
+    else add({ productId: p.id, name: p.name, unit: p.price, qty: 1, options: [], notes: "" });
+  };
 
   return (
     <>
@@ -59,7 +53,11 @@ export default function Menu({ store, categories, products }: { store: Store; ca
           <div className="logo"><Pic src={store.logo_url} label={store.name} /></div>
           <div style={{ minWidth: 0, flex: 1 }}><h1>{store.name}</h1></div>
         </div>
-        <div className="meta">{store.open_text && <b>{store.open_text}</b>}{store.info.map((i) => <span key={i}>{i}</span>)}</div>
+        <div className="meta">
+          <b style={open ? undefined : { background: "#ff6b6b" }}>{open ? "Aberto" : "Fechado agora"}</b>
+          {store.open_text && <span>{store.open_text}</span>}
+          {store.info.map((i) => <span key={i}>{i}</span>)}
+        </div>
         <div className="links">
           {store.whatsapp && <a href={`https://wa.me/${store.whatsapp}`} target="_blank" rel="noopener">WhatsApp</a>}
           {store.instagram && <a href={`https://instagram.com/${store.instagram}`} target="_blank" rel="noopener">Instagram</a>}
@@ -74,50 +72,178 @@ export default function Menu({ store, categories, products }: { store: Store; ca
           <section key={c.id || "none"}>
             <h2 className="cat">{c.name}</h2>
             <div className="list">
-              {items.map((p) => (
-                <div className="item" key={p.id}>
-                  <div className="info"><h3>{p.name}</h3><p>{p.description}</p><span className="price">{money(p.price)}</span></div>
-                  <div className="thumb"><Pic src={p.image_url} label={p.name} /></div>
-                  {cart[p.id] ? <span className="qty"><button onClick={() => change(p.id, -1)} aria-label="Remover um">−</button><span>{cart[p.id]}</span><button onClick={() => change(p.id, 1)} aria-label="Adicionar um">+</button></span>
-                    : <button className="add" onClick={() => change(p.id, 1)} aria-label={`Adicionar ${p.name}`}>+</button>}
-                </div>
-              ))}
+              {items.map((p) => {
+                const q = qtyOf(p.id);
+                const simple = p.groups.length === 0;
+                return (
+                  <div className="item" key={p.id}>
+                    <div className="info"><h3>{p.name}</h3><p>{p.description}</p><span className="price">{simple ? "" : "a partir de "}{money(p.price)}</span></div>
+                    <div className="thumb"><Pic src={p.image_url} label={p.name} /></div>
+                    {q > 0 && simple
+                      ? <span className="qty"><button onClick={() => bump(lines.find((l) => l.productId === p.id)!.key, -1)} aria-label="Remover um">−</button><span>{q}</span><button onClick={() => bump(lines.find((l) => l.productId === p.id)!.key, 1)} aria-label="Adicionar um">+</button></span>
+                      : <button className="add" disabled={!open} onClick={() => onPlus(p)} aria-label={`Adicionar ${p.name}`}>{q > 0 ? q : "+"}</button>}
+                  </div>
+                );
+              })}
             </div>
           </section>
         ))}
         {!groups.length && <p className="empty">{products.length ? "Nenhum item encontrado." : "Este cardápio ainda não tem produtos."}</p>}
       </div>
 
-      {count > 0 && !open && (
-        <div className="bar"><button onClick={() => setOpen(true)}><span>{count} {count === 1 ? "item" : "itens"}</span><span>Ver pedido</span><span>{money(total)}</span></button></div>
+      {count > 0 && !cartOpen && !picking && (
+        <div className="bar"><button onClick={() => setCartOpen(true)}><span>{count} {count === 1 ? "item" : "itens"}</span><span>Ver pedido</span><span>{money(subtotal)}</span></button></div>
       )}
 
-      {open && (
-        <div className="sheet" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
-          <div className="panel" role="dialog" aria-label="Seu pedido">
-            <h2>Seu pedido <button className="x" onClick={() => setOpen(false)} aria-label="Fechar">✕</button></h2>
-            {entries.map(([id]) => (
-              <div className="line" key={id}><div className="n">{byId.get(id)!.name}<small>{money(byId.get(id)!.price)} cada</small></div><Qty id={id} /></div>
-            ))}
-            <div className="total"><span>Total</span><span>{money(total)}</span></div>
-            <div className="field"><label htmlFor="cname">Seu nome</label><input id="cname" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></div>
-            <div className="field"><label>Como quer receber</label>
-              <div className="seg"><button type="button" aria-pressed={mode === "delivery"} onClick={() => setMode("delivery")}>Entrega</button><button type="button" aria-pressed={mode === "pickup"} onClick={() => setMode("pickup")}>Retirada</button></div></div>
-            {mode === "delivery" && <div className="field"><label htmlFor="addr">Endereço completo</label><input id="addr" autoComplete="street-address" placeholder="Rua, número, bairro" value={form.addr} onChange={(e) => setForm({ ...form, addr: e.target.value })} /></div>}
-            {store.payments.length > 0 && <div className="field"><label htmlFor="pay">Pagamento</label><select id="pay" value={form.pay} onChange={(e) => setForm({ ...form, pay: e.target.value })}>{store.payments.map((p) => <option key={p}>{p}</option>)}</select></div>}
-            <div className="field"><label htmlFor="obs">Observações</label><textarea id="obs" rows={2} value={form.obs} onChange={(e) => setForm({ ...form, obs: e.target.value })} placeholder="Ex.: sem cebola, troco para 100" /></div>
-            <button className="send" onClick={send}>Enviar pedido pelo WhatsApp</button>
-            {text && (
-              <>
-                <p className="note">Se o WhatsApp não abriu, copie o texto abaixo e envie{store.whatsapp ? <> para <b>+{store.whatsapp}</b></> : null}.</p>
-                <div className="out">{text}</div>
-                <button className="send" style={{ marginTop: 10, background: "var(--accent)", color: "var(--accent-fg)" }}
-                  onClick={async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { /* seleção manual */ } }}>{copied ? "Copiado" : "Copiar pedido"}</button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+      {picking && <Picker product={picking} onClose={() => setPicking(null)} onAdd={(l) => { add(l); setPicking(null); }} />}
+      {cartOpen && <Checkout slug={store.slug} store={store} zones={zones} lines={lines} subtotal={subtotal} bump={bump} onClose={() => setCartOpen(false)} onDone={(r) => { setDone(r); setLines([]); setCartOpen(false); }} />}
+      {done && <Done store={store} result={done} onClose={() => setDone(null)} />}
     </>
+  );
+}
+
+function Picker({ product, onClose, onAdd }: { product: PublicProduct; onClose: () => void; onAdd: (l: Omit<Line, "key">) => void }) {
+  const [sel, setSel] = useState<Record<string, string[]>>({});
+  const [qty, setQty] = useState(1);
+  const [notes, setNotes] = useState("");
+  const toggle = (g: PGroup, id: string) => setSel((s) => {
+    const cur = s[g.id] ?? [];
+    if (g.max === 1) return { ...s, [g.id]: cur[0] === id && g.min === 0 ? [] : [id] };
+    return { ...s, [g.id]: cur.includes(id) ? cur.filter((x) => x !== id) : cur.length < g.max ? [...cur, id] : cur };
+  });
+  const chosen = product.groups.flatMap((g) => g.options.filter((o) => (sel[g.id] ?? []).includes(o.id)));
+  const valid = product.groups.every((g) => (sel[g.id]?.length ?? 0) >= g.min);
+  const unit = product.price + chosen.reduce((s, o) => s + o.price, 0);
+  return (
+    <div className="sheet" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="panel" role="dialog" aria-label={product.name}>
+        <h2>{product.name} <button className="x" onClick={onClose} aria-label="Fechar">✕</button></h2>
+        {product.description && <p className="muted" style={{ marginTop: 0 }}>{product.description}</p>}
+        {product.groups.map((g) => (
+          <fieldset className="opt-group" key={g.id}>
+            <legend>{g.name} <span className="muted">{g.min > 0 ? "obrigatório" : "opcional"}{g.max > 1 ? ` · até ${g.max}` : ""}</span></legend>
+            {g.options.map((o) => {
+              const on = (sel[g.id] ?? []).includes(o.id);
+              return (
+                <label className="opt" key={o.id}>
+                  <input type={g.max === 1 ? "radio" : "checkbox"} name={g.id} checked={on} onChange={() => toggle(g, o.id)} />
+                  <span>{o.name}</span><span className="muted">{o.price > 0 ? `+ ${money(o.price)}` : ""}</span>
+                </label>
+              );
+            })}
+          </fieldset>
+        ))}
+        <div className="field"><label htmlFor="pnotes">Observação</label><input id="pnotes" value={notes} maxLength={200} onChange={(e) => setNotes(e.target.value)} placeholder="Ex.: sem cebola" /></div>
+        <div className="row-btns" style={{ justifyContent: "space-between", alignItems: "center" }}>
+          <span className="qty"><button onClick={() => setQty(Math.max(1, qty - 1))} aria-label="Menos">−</button><span>{qty}</span><button onClick={() => setQty(Math.min(99, qty + 1))} aria-label="Mais">+</button></span>
+          <button className="btn" disabled={!valid} onClick={() => onAdd({ productId: product.id, name: product.name, unit, qty, options: chosen.map((o) => ({ id: o.id, name: o.name })), notes: notes.trim() })}>
+            Adicionar {money(unit * qty)}
+          </button>
+        </div>
+        {!valid && <p className="note">Escolha as opções obrigatórias para continuar.</p>}
+      </div>
+    </div>
+  );
+}
+
+function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }: {
+  slug: string; store: PublicStore; zones: Zone[]; lines: Line[]; subtotal: number; bump: (k: string, d: number) => void; onClose: () => void;
+  onDone: (r: PlaceResult & { ok: true }) => void;
+}) {
+  const [f, setF] = useState({ name: "", phone: "", address: "", zone: "", pay: store.payments[0] ?? "", change: "", notes: "", coupon: "" });
+  const [type, setType] = useState<"delivery" | "pickup">(store.service_types.includes("delivery") ? "delivery" : "pickup");
+  const [disc, setDisc] = useState<{ code: string; amount: number } | null>(null);
+  const [couponMsg, setCouponMsg] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => { try { const s = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (s) setF((x) => ({ ...x, name: s.name ?? "", phone: s.phone ?? "", address: s.address ?? "" })); } catch { /* sem armazenamento */ } }, []);
+
+  const zone = zones.find((z) => z.id === f.zone);
+  const fee = type === "delivery" ? zone?.fee ?? 0 : 0;
+  const discount = disc?.amount ?? 0;
+  const total = Math.max(0, subtotal + fee - discount);
+  const belowMin = subtotal < store.min_order;
+  const cash = /dinheiro/i.test(f.pay);
+
+  async function applyCoupon() {
+    setCouponMsg("");
+    const r = await quoteCoupon(slug, f.coupon, subtotal);
+    if (r.valid && r.discount !== undefined) { setDisc({ code: f.coupon.trim().toUpperCase(), amount: r.discount }); setCouponMsg(`Cupom aplicado: −${money(r.discount)}`); }
+    else { setDisc(null); setCouponMsg(r.reason ?? "Cupom inválido."); }
+  }
+  async function submit() {
+    setErr("");
+    if (f.name.trim().length < 2) return setErr("Digite o seu nome.");
+    if (f.phone.replace(/\D/g, "").length < 10) return setErr("Digite seu WhatsApp com DDD.");
+    if (type === "delivery" && f.address.trim().length < 5) return setErr("Digite o endereço completo da entrega.");
+    if (type === "delivery" && zones.length && !f.zone) return setErr("Escolha o seu bairro.");
+    setBusy(true);
+    try { localStorage.setItem(KEY, JSON.stringify({ name: f.name, phone: f.phone, address: f.address })); } catch { /* sem armazenamento */ }
+    const r = await placeOrder(slug, {
+      service_type: type, customer_name: f.name, customer_phone: f.phone, address: f.address, zone_id: f.zone, payment_method: f.pay,
+      change_for: cash ? f.change.replace(",", ".") : "", notes: f.notes, coupon_code: disc?.code ?? "",
+      items: lines.map((l) => ({ product_id: l.productId, qty: l.qty, notes: l.notes, options: l.options.map((o) => o.id) })),
+    });
+    setBusy(false);
+    if (r.ok) onDone(r); else setErr(r.error);
+  }
+
+  return (
+    <div className="sheet" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="panel" role="dialog" aria-label="Seu pedido">
+        <h2>Seu pedido <button className="x" onClick={onClose} aria-label="Fechar">✕</button></h2>
+        {lines.map((l) => (
+          <div className="line" key={l.key}>
+            <div className="n">{l.name}<small>{[...l.options.map((o) => o.name), l.notes && `Obs.: ${l.notes}`].filter(Boolean).join(" · ")}</small><small>{money(l.unit)} cada</small></div>
+            <span className="qty"><button onClick={() => bump(l.key, -1)} aria-label="Remover um">−</button><span>{l.qty}</span><button onClick={() => bump(l.key, 1)} aria-label="Adicionar um">+</button></span>
+          </div>
+        ))}
+
+        <div className="field" style={{ marginTop: 14 }}><label>Como quer receber</label>
+          <div className="seg">
+            {store.service_types.includes("delivery") && <button type="button" aria-pressed={type === "delivery"} onClick={() => setType("delivery")}>Entrega</button>}
+            {store.service_types.includes("pickup") && <button type="button" aria-pressed={type === "pickup"} onClick={() => setType("pickup")}>Retirada</button>}
+          </div></div>
+        <div className="field"><label htmlFor="cname">Seu nome</label><input id="cname" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+        <div className="field"><label htmlFor="cphone">WhatsApp (com DDD)</label><input id="cphone" inputMode="tel" autoComplete="tel" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} placeholder="(18) 99999-9999" /></div>
+        {type === "delivery" && (
+          <>
+            {zones.length > 0 && <div className="field"><label htmlFor="czone">Bairro</label>
+              <select id="czone" value={f.zone} onChange={(e) => setF({ ...f, zone: e.target.value })}><option value="">Escolha seu bairro</option>{zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {money(z.fee)}</option>)}</select></div>}
+            <div className="field"><label htmlFor="addr">Endereço completo</label><input id="addr" autoComplete="street-address" placeholder="Rua, número, complemento" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></div>
+          </>
+        )}
+        {store.payments.length > 0 && <div className="field"><label htmlFor="pay">Pagamento</label>
+          <select id="pay" value={f.pay} onChange={(e) => setF({ ...f, pay: e.target.value })}>{store.payments.map((p) => <option key={p}>{p}</option>)}</select></div>}
+        {cash && <div className="field"><label htmlFor="change">Troco para quanto? (opcional)</label><input id="change" inputMode="decimal" value={f.change} onChange={(e) => setF({ ...f, change: e.target.value })} placeholder="Ex.: 100" /></div>}
+        <div className="field"><label htmlFor="obs">Observações do pedido</label><textarea id="obs" rows={2} value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} /></div>
+        <div className="field"><label htmlFor="coupon">Cupom de desconto</label>
+          <div className="inline"><input id="coupon" style={{ flex: 1 }} value={f.coupon} onChange={(e) => setF({ ...f, coupon: e.target.value })} /><button type="button" className="btn ghost" onClick={applyCoupon}>Aplicar</button></div>
+          {couponMsg && <span className={disc ? "ok" : "err"} role="status">{couponMsg}</span>}</div>
+
+        <div className="sum"><span>Subtotal</span><span>{money(subtotal)}</span></div>
+        {type === "delivery" && <div className="sum"><span>Entrega</span><span>{zones.length && !zone ? "—" : money(fee)}</span></div>}
+        {discount > 0 && <div className="sum"><span>Desconto</span><span>−{money(discount)}</span></div>}
+        <div className="total"><span>Total</span><span>{money(total)}</span></div>
+        {belowMin && <p className="err">Pedido mínimo: {money(store.min_order)}.</p>}
+        {err && <p className="err" role="alert">{err}</p>}
+        <button className="send" disabled={busy || belowMin} onClick={submit}>{busy ? "Enviando…" : "Enviar pedido"}</button>
+      </div>
+    </div>
+  );
+}
+
+function Done({ store, result, onClose }: { store: PublicStore; result: PlaceResult & { ok: true }; onClose: () => void }) {
+  const msg = `Olá! Acabei de fazer o pedido #${result.number} (${money(result.total)}) pelo cardápio digital.`;
+  return (
+    <div className="sheet" onClick={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="panel" role="dialog" aria-label="Pedido enviado" style={{ textAlign: "center" }}>
+        <h2 style={{ justifyContent: "center" }}>Pedido #{result.number} enviado</h2>
+        <p className="muted">Total {money(result.total)}. A loja já recebeu o seu pedido e vai confirmar pelo WhatsApp.</p>
+        {store.whatsapp && <a className="send" style={{ display: "block", textDecoration: "none" }} href={`https://wa.me/${store.whatsapp}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noopener">Falar com a loja no WhatsApp</a>}
+        <button className="btn ghost" style={{ marginTop: 10, width: "100%" }} onClick={onClose}>Voltar ao cardápio</button>
+      </div>
+    </div>
   );
 }
