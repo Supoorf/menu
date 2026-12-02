@@ -92,3 +92,30 @@ h2.cat{font-family:var(--font-display);font-size:19px;margin:22px 0 10px}
 .center{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
 .center .card{width:100%;max-width:380px}
 .check{display:flex;gap:8px;align-items:center}.check input{width:auto}
+
+/* ---- tela de login ---- */
+.auth{min-height:100dvh;display:grid;grid-template-columns:1fr}
+@media(min-width:900px){.auth{grid-template-columns:1.1fr 1fr}}
+.auth-brand{display:none;padding:48px;background:linear-gradient(160deg,#241c00 0%,#0b0b0b 70%);flex-direction:column;justify-content:space-between;gap:32px;color:#fff}
+@media(min-width:900px){.auth-brand{display:flex}}
+.auth-logo{font-family:var(--font-display);font-weight:700;font-size:22px;color:#fff;text-decoration:none}
+.auth-logo span{color:#ffc800}
+.auth-brand h1{font-family:var(--font-display);font-size:clamp(30px,3.4vw,46px);line-height:1.08;margin:0;max-width:14ch;text-wrap:balance}
+.auth-brand ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;color:#b9b9b9}
+.auth-brand li{display:flex;gap:10px;align-items:center}
+.auth-brand li::before{content:"";width:8px;height:8px;border-radius:50%;background:#ffc800;flex:none}
+.auth-form{display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-left,0px)) 24px max(16px,env(safe-area-inset-right,0px))}
+.auth-card{width:100%;max-width:400px}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:24px}
+.auth-tabs button{border:0;background:none;padding:9px;border-radius:9px;font-weight:600;color:var(--muted)}
+.auth-tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
+.auth-card h2{font-family:var(--font-display);font-size:26px;margin:0 0 4px}
+.auth-sub{color:var(--muted);margin:0 0 22px}
+.pw{position:relative}
+.pw input{padding-right:84px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font-weight:600;font-size:13px;padding:6px 8px}
+.auth-submit{width:100%;padding:13px;margin-top:6px;font-size:15px}
+.auth-submit:disabled{opacity:.6;cursor:progress}
+.auth-switch{text-align:center;color:var(--muted);margin:18px 0 0;font-size:14px}
+.auth-switch button{border:0;background:none;color:var(--accent);font-weight:600;padding:0}
+.auth-brand:not(:has(*)){display:none}
