@@ -7,9 +7,10 @@ export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const sub = subdomainOf(request.headers.get("host"));
   if (sub && path === "/") {
-    const url = request.nextUrl.clone();
-    url.pathname = `/${sub}`;
-    return NextResponse.rewrite(url);
+    // Mesmo host/protocolo da requisição: senão o Next trata como site externo e tenta repassar via proxy.
+    const host = request.headers.get("host")!;
+    const proto = request.headers.get("x-forwarded-proto") === "https" ? "https" : request.nextUrl.protocol.replace(":", "");
+    return NextResponse.rewrite(new URL(`/${sub}${request.nextUrl.search}`, `${proto}://${host}`));
   }
   if (!path.startsWith("/painel") && path !== "/entrar") return NextResponse.next();
   let response = NextResponse.next({ request });
