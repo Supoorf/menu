@@ -4,15 +4,15 @@ import { CORNERS, FONT_GROUPS, FONTS, HEADERS, LAYOUTS, type Corners, type FontK
 import { ActionForm } from "../action-form";
 import { saveTheme } from "../actions";
 
-const MODELS: { name: string; emoji: string; t: { mode: "dark" | "light" | "auto"; accent: string; font: FontKey; layout: Layout; header: HeaderStyle; corners: Corners } }[] = [
-  { name: "Lanchonete", emoji: "🍔", t: { mode: "dark", accent: "#ffc800", font: "bebas", layout: "grid", header: "left", corners: "soft" } },
-  { name: "Pizzaria", emoji: "🍕", t: { mode: "dark", accent: "#e5383b", font: "abril", layout: "list", header: "left", corners: "soft" } },
-  { name: "Restaurante", emoji: "🍽️", t: { mode: "light", accent: "#a3152a", font: "playfair", layout: "list", header: "left", corners: "soft" } },
-  { name: "Doceria e café", emoji: "🧁", t: { mode: "light", accent: "#ec4899", font: "pacifico", layout: "grid", header: "center", corners: "round" } },
-  { name: "Açaí e saudável", emoji: "🥗", t: { mode: "light", accent: "#22c55e", font: "nunito", layout: "grid", header: "center", corners: "round" } },
-  { name: "Barbearia", emoji: "💈", t: { mode: "dark", accent: "#c9a227", font: "oswald", layout: "compact", header: "left", corners: "square" } },
-  { name: "Roupas e moda", emoji: "👕", t: { mode: "light", accent: "#111111", font: "cormorant", layout: "large", header: "center", corners: "square" } },
-  { name: "Mercado e geral", emoji: "🛒", t: { mode: "auto", accent: "#3b82f6", font: "modern", layout: "list", header: "left", corners: "soft" } },
+const MODELS: { name: string; t: { mode: "dark" | "light" | "auto"; accent: string; font: FontKey; layout: Layout; header: HeaderStyle; corners: Corners } }[] = [
+  { name: "Lanchonete", t: { mode: "dark", accent: "#ffc800", font: "bebas", layout: "grid", header: "left", corners: "soft" } },
+  { name: "Pizzaria", t: { mode: "dark", accent: "#e5383b", font: "abril", layout: "list", header: "left", corners: "soft" } },
+  { name: "Restaurante", t: { mode: "light", accent: "#a3152a", font: "playfair", layout: "list", header: "left", corners: "soft" } },
+  { name: "Doceria e café", t: { mode: "light", accent: "#ec4899", font: "pacifico", layout: "grid", header: "center", corners: "round" } },
+  { name: "Açaí e saudável", t: { mode: "light", accent: "#22c55e", font: "nunito", layout: "grid", header: "center", corners: "round" } },
+  { name: "Barbearia", t: { mode: "dark", accent: "#c9a227", font: "oswald", layout: "compact", header: "left", corners: "square" } },
+  { name: "Roupas e moda", t: { mode: "light", accent: "#111111", font: "cormorant", layout: "large", header: "center", corners: "square" } },
+  { name: "Mercado e geral", t: { mode: "auto", accent: "#3b82f6", font: "modern", layout: "list", header: "left", corners: "soft" } },
 ];
 
 export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
@@ -31,7 +31,7 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
       <input type="hidden" name="mode" value={mode} /><input type="hidden" name="accent" value={accent} /><input type="hidden" name="font" value={font} /><input type="hidden" name="layout" value={layout} /><input type="hidden" name="header" value={header} /><input type="hidden" name="corners" value={corners} />
       <div className="field"><label>Escolha um modelo</label>
         <p className="muted" style={{ margin: "0 0 8px", fontSize: 13 }}>Toque no tipo do seu negócio. Já ajustamos cores, fonte e layout. Depois dá para mudar o que quiser.</p>
-        <div className="model-pick">{MODELS.map((m) => <button type="button" key={m.name} aria-pressed={model === m.name} onClick={() => apply(m)}><span aria-hidden="true">{m.emoji}</span>{m.name}</button>)}</div></div>
+        <div className="model-pick">{MODELS.map((m) => <button type="button" key={m.name} aria-pressed={model === m.name} onClick={() => apply(m)}>{m.name}</button>)}</div></div>
       <div className="preview"><PreviewBox vars={vars} name={name} accent={accent} layout={layout} header={header} corners={corners} /></div>
       <details className="adv"><summary>Personalizar (opcional)</summary>
       <div className="field"><label>Modo</label>
@@ -49,14 +49,14 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
           {PRESETS.map((p) => <button type="button" key={p.color} className="swatch" style={{ background: p.color }} aria-label={p.name} aria-pressed={accent === p.color} title={p.name} onClick={() => setAccent(p.color)} />)}
           <label className="swatch custom" title="Outra cor"><input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} aria-label="Escolher outra cor" /></label>
         </div></div>
-      <div className="field"><label>Fonte dos títulos</label>
+      <details className="adv" style={{ marginBottom: 12 }}><summary>Fonte dos títulos <span className="muted" style={{ fontWeight: 400, fontFamily: FONTS[font].stack }}>· {FONTS[font].label}</span></summary>
         {FONT_GROUPS.map((g) => (
           <div key={g.title} style={{ marginBottom: 10 }}>
             <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}><b>{g.title}</b> · {g.hint}</p>
             <div className="seg">{g.keys.map((k) => <button type="button" key={k} aria-pressed={font === k} style={{ fontFamily: FONTS[k].stack, fontSize: 17 }} onClick={() => setFont(k)}>{FONTS[k].label}</button>)}</div>
           </div>
         ))}
-      </div>
+      </details>
       </details>
     </ActionForm>
   );

@@ -320,3 +320,7 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .model-pick{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .model-pick button{min-width:0;overflow:hidden}
 .seg{flex-wrap:wrap}
+.pv .list{grid-template-columns:1fr}
+.pv[data-layout="grid"] .list{grid-template-columns:1fr 1fr}
+.thumb{width:min(132px,38%)}
+.adv .adv{background:transparent}
