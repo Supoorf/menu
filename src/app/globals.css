@@ -185,3 +185,10 @@ details.edit>summary::-webkit-details-marker{display:none}
 .sum{display:flex;justify-content:space-between;color:var(--muted);padding:3px 0}
 .add:disabled{opacity:.4;cursor:not-allowed}
 .send:disabled{opacity:.5;cursor:not-allowed}
+
+.prodwrap{display:flex;gap:12px;align-items:flex-start}
+.prodwrap form{padding-top:14px}
+.switch{width:46px;height:26px;border-radius:999px;border:1px solid var(--line);background:var(--surface);padding:2px;cursor:pointer;display:flex;align-items:center;transition:background .15s}
+.switch span{width:20px;height:20px;border-radius:50%;background:var(--muted);transition:transform .15s,background .15s}
+.switch.on{background:var(--accent);border-color:var(--accent)}
+.switch.on span{background:#111;transform:translateX(20px)}

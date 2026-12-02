@@ -101,6 +101,11 @@ export async function saveProduct(_: Result, f: FormData): Promise<Result> {
     return { ok: id ? "Produto atualizado." : "Produto criado." };
   } catch (e) { return fail(e); }
 }
+export async function toggleProduct(f: FormData) {
+  const { sb, store } = await requireStore();
+  await sb.from("products").update({ active: text(f, "active") === "1" }).eq("id", text(f, "id")).eq("store_id", store.id);
+  revalidatePath("/painel/cardapio"); revalidatePath(`/${store.slug}`);
+}
 export async function deleteProduct(f: FormData) {
   const { sb, store } = await requireStore();
   await sb.from("products").delete().eq("id", text(f, "id")).eq("store_id", store.id);

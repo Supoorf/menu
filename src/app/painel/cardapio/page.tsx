@@ -2,7 +2,7 @@ import { requireStore } from "@/lib/store";
 import { money } from "@/lib/format";
 import type { Category, Option, OptionGroup, Product } from "@/lib/types";
 import { ActionForm } from "../action-form";
-import { addCategory, addGroup, addOption, deleteCategory, deleteGroup, deleteOption, deleteProduct, saveProduct } from "../actions";
+import { addCategory, addGroup, addOption, deleteCategory, deleteGroup, deleteOption, deleteProduct, saveProduct, toggleProduct } from "../actions";
 
 function ProductForm({ categories, groups, product, linked }: { categories: Category[]; groups: OptionGroup[]; product?: Product; linked?: Set<string> }) {
   return (
@@ -101,7 +101,8 @@ export default async function Cardapio() {
           <ProductForm categories={categories} groups={groups} />
         </details>
         {products.map((p) => (
-          <details key={p.id} className="edit prow" style={{ display: "block" }}>
+          <div key={p.id} className="prodwrap">
+          <details className="edit prow" style={{ display: "block", flex: 1, minWidth: 0 }}>
             <summary style={{ display: "flex", gap: 12, alignItems: "center" }}>
               <div className="thumb" style={{ width: 56, height: 56, borderRadius: 10, fontSize: 18 }}>{p.image_url ? <img src={p.image_url} alt="" /> : p.name.slice(0, 2).toUpperCase()}</div>
               <div className="n" style={{ flex: 1, minWidth: 0 }}>{p.name}<small style={{ color: "var(--muted)", display: "block" }}>{money(p.price)} · {catName.get(p.category_id ?? "") ?? "Sem categoria"}{p.active ? "" : " · oculto"}</small></div>
@@ -110,6 +111,11 @@ export default async function Cardapio() {
             <ProductForm categories={categories} groups={groups} product={p} linked={linkSet.get(p.id)} />
             <form action={deleteProduct} style={{ marginTop: 8 }}><input type="hidden" name="id" value={p.id} /><button className="btn sm danger">Excluir produto</button></form>
           </details>
+          <form action={toggleProduct}>
+            <input type="hidden" name="id" value={p.id} /><input type="hidden" name="active" value={p.active ? "0" : "1"} />
+            <button className={`switch ${p.active ? "on" : ""}`} role="switch" aria-checked={p.active} title={p.active ? "Visível na loja. Clique para ocultar" : "Oculto. Clique para mostrar"}><span /></button>
+          </form>
+          </div>
         ))}
         {!products.length && <p className="muted">Nenhum produto ainda.</p>}
       </section>
