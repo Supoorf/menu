@@ -88,3 +88,34 @@ export async function saveBillingMsg(_: R, f: FormData): Promise<R> {
   revalidatePath("/admin", "layout");
   return error ? { error: "Não foi possível salvar a mensagem." } : { ok: "Mensagem de cobrança salva." };
 }
+
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+export async function saveExpense(_: R, f: FormData): Promise<R> {
+  const kind = v(f, "kind");
+  const amount = Number(v(f, "amount").replace(",", "."));
+  if (!["recorrente", "parcelado", "unico"].includes(kind)) return { error: "Escolha o tipo do gasto." };
+  if (!v(f, "name")) return { error: "Digite a descrição." };
+  if (!Number.isFinite(amount) || amount < 0 || amount > 10_000_000) return { error: "Valor inválido." };
+  const due = Math.floor(Number(v(f, "due_day") || 1));
+  const inst = Math.floor(Number(v(f, "installments") || 0));
+  if (kind !== "unico" && (!MONTH.test(v(f, "month")) || due < 1 || due > 31)) return { error: "Confira o mês e o dia do vencimento." };
+  if (kind === "parcelado" && (inst < 2 || inst > 120)) return { error: "Informe de 2 a 120 parcelas." };
+  if (kind === "unico" && !/^\d{4}-\d{2}-\d{2}$/.test(v(f, "date"))) return { error: "Informe a data." };
+  const { error } = await (await supabase()).rpc("admin_expense_save", {
+    p_name: v(f, "name"), p_amount: amount, p_kind: kind, p_category: v(f, "category"), p_due_day: kind === "unico" ? null : due,
+    p_month: kind === "unico" ? null : v(f, "month"), p_date: kind === "unico" ? v(f, "date") : null, p_installments: kind === "parcelado" ? inst : null, p_note: v(f, "note"),
+  });
+  revalidatePath("/admin/gastos");
+  return error ? { error: "Não foi possível salvar o gasto." } : { ok: "Gasto adicionado." };
+}
+export async function payExpense(f: FormData) {
+  if (!MONTH.test(v(f, "month"))) return;
+  const paid = v(f, "paid") === "1";
+  const amount = Number(v(f, "amount").replace(",", "."));
+  await (await supabase()).rpc("admin_expense_pay", { p_id: v(f, "id"), p_month: v(f, "month"), p_paid: paid, p_amount: Number.isFinite(amount) && amount >= 0 ? amount : null });
+  revalidatePath("/admin/gastos");
+}
+export async function manageExpense(f: FormData) {
+  await (await supabase()).rpc("admin_expense_manage", { p_id: v(f, "id"), p_action: v(f, "action") });
+  revalidatePath("/admin/gastos");
+}

@@ -1,0 +1,3 @@
+-- Resumo (aplicado via MCP): aba Gastos do admin.
+-- Tabelas admin_expenses e admin_expense_payments (RLS ligado, sem policies; acesso só por RPC).
+-- RPCs admin-only: admin_gastos(p_month), admin_expense_save(...), admin_expense_pay(id, month, paid, amount), admin_expense_manage(id, action).
