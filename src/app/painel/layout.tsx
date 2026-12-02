@@ -7,6 +7,9 @@ import Nav from "./nav";
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
   const { sb, store } = await requireStore(true);
   if (!store) { const { data: admin } = await sb.rpc("is_admin"); if (admin) redirect("/admin"); }
+  const { data: bill } = store ? await sb.rpc("my_billing") : { data: null };
+  const b = (bill as { plan: string; paid_until: string | null }[] | null)?.[0];
+  const days = b?.paid_until ? Math.ceil((new Date(`${b.paid_until}T23:59:59-03:00`).getTime() - Date.now()) / 86400_000) : null;
   return (
     <div className="shell">
       <aside className="side">
@@ -19,6 +22,7 @@ export default async function PainelLayout({ children }: { children: React.React
       </aside>
       <main className="content">
         <header className="content-top"><strong>{store?.name ?? "Nova loja"}</strong>{store && <span className="muted">{store.slug}.getspoor.tech</span>}</header>
+        {days !== null && days <= 5 && <p className={days < 0 ? "err" : "ok"} role="status" style={{ marginBottom: 12 }}>{days < 0 ? "Seu plano venceu e o cardápio está fora do ar para os clientes. Fale com o suporte para regularizar." : `Seu plano vence em ${days <= 0 ? "hoje" : `${days} dia${days > 1 ? "s" : ""}`}.`}</p>}
         {children}
       </main>
     </div>

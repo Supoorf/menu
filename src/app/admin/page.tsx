@@ -3,12 +3,15 @@ import { notFound, redirect } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { dateTime, money } from "@/lib/format";
 import { sair } from "../entrar/actions";
-import { resolveReport, setSuspended } from "./actions";
+import { AdminNav } from "./nav";
+import { AForm } from "./form";
+import { deleteInvite, inviteStore, resolveReport, setSuspended } from "./actions";
 
 export const metadata: Metadata = { title: "Administração", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-type Row = { id: string; slug: string; name: string; owner_email: string | null; created_at: string; suspended: boolean; orders: number; revenue: number; orders_7d: number; orders_30d: number; customers: number; open_reports: number };
+type Row = { id: string; slug: string; name: string; owner_email: string | null; created_at: string; suspended: boolean; orders: number; revenue: number; orders_7d: number; orders_30d: number; customers: number; open_reports: number; plan: string | null; price: number | null; paid_until: string | null };
+type Inv = { email: string; slug: string; name: string; created_at: string };
 type Rep = { id: string; store_name: string; slug: string; message: string; contact: string; created_at: string; resolved: boolean; source: "buyer" | "store" };
 
 export default async function Admin() {
@@ -17,14 +20,15 @@ export default async function Admin() {
   if (!u.user) redirect("/entrar");
   const { data: ok } = await sb.rpc("is_admin");
   if (!ok) notFound();
-  const [o, r] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_reports")]);
+  const [o, r, iv] = await Promise.all([sb.rpc("admin_overview"), sb.rpc("admin_reports"), sb.rpc("admin_invites")]);
+  const invites = (iv.data ?? []) as Inv[];
   const stores = (o.data ?? []) as Row[];
   const reports = (r.data ?? []) as Rep[];
   const sum = (k: keyof Row) => stores.reduce((s, x) => s + Number(x[k]), 0);
   const open = reports.filter((x) => !x.resolved);
   return (
     <main className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}><h1 style={{ fontFamily: "var(--font-display)" }}>Administração</h1><form action={sair}><button className="btn ghost sm">Sair</button></form></div>
+      <AdminNav current="lojas" />
       <div className="kpis">
         <div className="kpi"><small>Lojas</small><strong>{stores.length}</strong></div>
         <div className="kpi"><small>Pedidos (30 dias)</small><strong>{sum("orders_30d")}</strong></div>
@@ -33,18 +37,40 @@ export default async function Admin() {
         <div className="kpi"><small>Avisos abertos</small><strong>{open.length}</strong></div>
       </div>
 
+      <section className="card" style={{ marginBottom: 16 }}>
+        <h2 style={{ marginTop: 0 }}>Novo cliente</h2>
+        <p className="muted">Reserve a loja do cliente. Quando ele criar a conta com este e-mail e confirmar, a loja já aparece pronta no painel dele.</p>
+        <AForm action={inviteStore} submit="Criar convite" reset>
+          <div className="grid2">
+            <div className="field"><label htmlFor="ie">E-mail do cliente<input id="ie" name="email" type="email" required /></label></div>
+            <div className="field"><label htmlFor="in">Nome da loja<input id="in" name="name" required /></label></div>
+            <div className="field"><label htmlFor="is">Endereço (nome.getspoor.tech)<input id="is" name="slug" placeholder="minha-loja" required /></label></div>
+          </div>
+        </AForm>
+        {invites.length > 0 && (
+          <table className="table" style={{ marginTop: 14 }}>
+            <thead><tr><th>E-mail</th><th>Loja</th><th>Endereço</th><th /></tr></thead>
+            <tbody>{invites.map((i) => (
+              <tr key={i.email}><td>{i.email}</td><td>{i.name}</td><td>{i.slug}</td>
+                <td><form action={deleteInvite}><input type="hidden" name="email" value={i.email} /><button className="btn ghost sm">Cancelar</button></form></td></tr>
+            ))}</tbody>
+          </table>
+        )}
+      </section>
+
       <section className="card" style={{ overflowX: "auto", marginBottom: 16 }}>
         <h2 style={{ marginTop: 0 }}>Lojas</h2>
         <table className="table">
-          <thead><tr><th>Loja</th><th>Dono</th><th>Criada</th><th>Pedidos</th><th>30 d</th><th>Faturado</th><th>Avisos</th><th /></tr></thead>
+          <thead><tr><th>Loja</th><th>Dono</th><th>Plano</th><th>Vence</th><th>Pedidos</th><th>30 d</th><th>Avisos</th><th /></tr></thead>
           <tbody>
             {stores.map((s) => (
               <tr key={s.id}>
                 <td><a href={`https://${s.slug}.getspoor.tech`} target="_blank" rel="noopener"><b>{s.name}</b></a><div className="muted">{s.slug}.getspoor.tech{s.suspended ? " · suspensa" : ""}</div></td>
                 <td>{s.owner_email ?? "—"}</td>
-                <td>{dateTime(s.created_at)}</td>
-                <td>{s.orders}</td><td>{s.orders_30d}</td><td>{money(Number(s.revenue))}</td><td>{s.open_reports}</td>
-                <td><form action={setSuspended}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="value" value={s.suspended ? "0" : "1"} /><button className={`btn sm ${s.suspended ? "" : "danger"}`}>{s.suspended ? "Reativar" : "Suspender"}</button></form></td>
+                <td>{s.plan ?? "—"}{Number(s.price) > 0 ? ` · ${money(Number(s.price))}` : ""}</td>
+                <td>{s.paid_until ? new Date(`${s.paid_until}T12:00:00-03:00`).toLocaleDateString("pt-BR") : "sem prazo"}{s.paid_until && s.paid_until < new Date().toISOString().slice(0, 10) ? " · vencido" : ""}</td>
+                <td>{s.orders}</td><td>{s.orders_30d}</td><td>{s.open_reports}</td>
+                <td style={{ whiteSpace: "nowrap" }}><a className="btn ghost sm" href={`/admin/lojas/${s.id}`}>Gerenciar</a> <form action={setSuspended} style={{ display: "inline" }}><input type="hidden" name="id" value={s.id} /><input type="hidden" name="value" value={s.suspended ? "0" : "1"} /><button className={`btn sm ${s.suspended ? "" : "danger"}`}>{s.suspended ? "Reativar" : "Suspender"}</button></form></td>
               </tr>
             ))}
             {!stores.length && <tr><td colSpan={8} className="muted">Nenhuma loja ainda.</td></tr>}

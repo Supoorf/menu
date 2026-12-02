@@ -1,0 +1,8 @@
+-- Aplicada no projeto Cardapio (migration "admin_part2"). Resumo do que ela cria:
+--  tabelas: store_billing (plano, valor, vencimento), store_invites (convite de cliente por e-mail)
+--  funções (security definer, exigem administrador): admin_invite_store, admin_invites, admin_delete_invite,
+--    admin_set_billing, admin_add_days, admin_overview (agora com plano/vencimento), admin_store_detail,
+--    admin_users, admin_set_admin
+--  funções do lojista/público: claim_invite (cria a loja do convite no 1º acesso), my_billing, store_status
+--  gatilho de pedidos: bloqueia pedido de loja suspensa ou com vencimento passado.
+-- Para recriar o banco do zero, copie as definições do projeto (Supabase → Database → Functions).

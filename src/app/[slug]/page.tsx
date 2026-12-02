@@ -19,7 +19,8 @@ export default async function Page({ params }: Props) {
   const sb = await supabase();
   const { data: store } = await sb.from("stores").select("*").eq("slug", slug).maybeSingle<Store>();
   if (!store) notFound();
-  if (store.suspended) return <main className="center"><div className="card" style={{ textAlign: "center" }}><h1 style={{ marginTop: 0 }}>Cardápio indisponível</h1><p className="muted">Esta loja está temporariamente fora do ar.</p></div></main>;
+  const { data: status } = await sb.rpc("store_status", { p_slug: slug });
+  if (status && status !== "ok") return <main className="center"><div className="card" style={{ textAlign: "center" }}><h1 style={{ marginTop: 0 }}>Cardápio indisponível</h1><p className="muted">Esta loja está temporariamente fora do ar.</p></div></main>;
   const [cats, prods, grps, opts, links, zones] = await Promise.all([
     sb.from("categories").select("*").eq("store_id", store.id).order("position"),
     sb.from("products").select("*").eq("store_id", store.id).eq("active", true).order("position").order("name"),
