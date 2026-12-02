@@ -21,8 +21,8 @@ export default async function Configuracoes() {
             <div className="field"><label>Endereço da loja (nome.getspoor.tech)<input name="slug" defaultValue={store?.slug ?? ""} placeholder="minha-loja" required /></label></div>
             <div className="field"><label>WhatsApp (55 + DDD + número)<input name="whatsapp" inputMode="numeric" defaultValue={store?.whatsapp ?? ""} placeholder="5518999999999" /></label></div>
             <div className="field"><label>Instagram (sem @)<input name="instagram" defaultValue={store?.instagram ?? ""} /></label></div>
-            <div className="field"><label>Logo<input name="logo" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
-            <div className="field"><label>Capa<input name="cover" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
+            <div className="field"><label>Logo <span className="muted">· quadrada, 400×400 px</span><input name="logo" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
+            <div className="field"><label>Capa <span className="muted">· faixa larga, 1200×400 px (3:1)</span><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
             <div className="field"><label>Pedido mínimo (R$)<input name="min_order" inputMode="decimal" defaultValue={store?.min_order ?? 0} /></label></div>
             <div className="field"><label>Aviso no topo (ex.: Entrega 30–60 min)<input name="open_text" defaultValue={store?.open_text ?? ""} /></label></div>
           </div>

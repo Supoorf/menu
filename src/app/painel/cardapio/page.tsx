@@ -13,7 +13,7 @@ function ProductForm({ categories, groups, product, linked }: { categories: Cate
         <div className="field"><label>Preço (R$)<input name="price" inputMode="decimal" defaultValue={product?.price ?? ""} required /></label></div>
         <div className="field"><label>Categoria
           <select name="category_id" defaultValue={product?.category_id ?? ""}><option value="">Sem categoria</option>{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label></div>
-        <div className="field"><label>Foto<input name="image" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
+        <div className="field"><label>Foto <span className="muted">· quadrada, 800×800 px</span><input name="image" type="file" accept="image/jpeg,image/png,image/webp" /></label></div>
       </div>
       <div className="field"><label>Descrição<textarea name="description" rows={2} defaultValue={product?.description ?? ""} /></label></div>
       {groups.length > 0 && (

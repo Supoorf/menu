@@ -15,7 +15,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.cover{height:150px;background:linear-gradient(135deg,#2a2200 0%,#0e0e0e 100%);background-size:cover;background-position:center;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.cover{aspect-ratio:3/1;min-height:120px;max-height:240px;background:linear-gradient(135deg,#2a2200 0%,#0e0e0e 100%);background-size:cover;background-position:center;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
 .head{display:flex;gap:14px;align-items:flex-end;margin-top:-40px}
 .logo{width:96px;height:96px;border-radius:16px;background:var(--surface);border:3px solid var(--fg);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:28px;color:var(--accent);overflow:hidden;flex:none}
 .logo img{width:100%;height:100%;object-fit:cover}
@@ -41,7 +41,7 @@ h2.cat{font-family:var(--font-display);font-size:19px;margin:22px 0 10px}
 .info h3{margin:0;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.01em}
 .info p{margin:4px 0 0;font-size:13px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .price{font-weight:700;font-variant-numeric:tabular-nums;margin-top:8px}
-.thumb{width:42%;max-width:170px;flex:none;border-radius:0 13px 13px 0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:30px;overflow:hidden}
+.thumb{width:132px;align-self:stretch;min-height:132px;flex:none;border-radius:0 13px 13px 0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:30px;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover}
 .add{position:absolute;right:-6px;bottom:-6px;width:42px;height:42px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-fg);font-size:24px;font-weight:600;line-height:1;display:grid;place-items:center}
 .qty{display:inline-flex;align-items:center;gap:2px;background:var(--accent);color:var(--accent-fg);border-radius:999px}
@@ -303,3 +303,8 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .adv>summary::after{content:"＋";float:right;color:var(--muted)}
 .adv[open]>summary::after{content:"－"}
 .adv[open]{padding-bottom:6px}
+
+/* padrão de cardápio: capa 3:1, logo e foto quadradas */
+.store[data-layout="grid"] .thumb,.store[data-layout="large"] .thumb{min-height:0;align-self:auto}
+.store[data-layout="grid"] .thumb{aspect-ratio:1/1}
+.store[data-layout="large"] .thumb{aspect-ratio:16/10}
