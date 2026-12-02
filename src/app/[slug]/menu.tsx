@@ -55,10 +55,10 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
       <div className="wrap">
         <div className="head">
           <div className="logo"><Pic src={store.logo_url} label={store.name} /></div>
-          <div style={{ minWidth: 0, flex: 1 }}><h1>{store.name}</h1>{store.open_text && <p className="eta">🕒 {store.open_text}</p>}</div>
+          <div style={{ minWidth: 0, flex: 1 }}><h1>{store.name}</h1>{store.open_text && <p className={`eta ${open ? "eta-open" : ""}`}><svg className="clock" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 7v5l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg> {store.open_text}</p>}</div>
         </div>
         <div className="meta">
-          <b style={open ? undefined : { background: "#ff6b6b" }}>{open ? "Aberto" : "Fechado agora"}</b>
+          <b className={open ? "st-open" : "st-closed"}><i className="dot" aria-hidden="true" />{open ? "Aberto" : "Fechado agora"}</b>
           {store.info.map((i) => <span key={i}>{i}</span>)}
         </div>
         <div className="links">

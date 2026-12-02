@@ -15,7 +15,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.cover{aspect-ratio:3/1;min-height:120px;max-height:240px;background:linear-gradient(135deg,#2a2200 0%,#0e0e0e 100%);background-size:cover;background-position:center;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.cover{width:100%;height:clamp(120px,30vw,240px);background:linear-gradient(135deg,#2a2200 0%,#0e0e0e 100%);background-size:cover;background-position:center;margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
 .head{display:flex;gap:14px;align-items:flex-end;margin-top:-40px}
 .logo{width:96px;height:96px;border-radius:16px;background:var(--surface);border:3px solid var(--fg);display:grid;place-items:center;font-family:var(--font-display);font-weight:700;font-size:28px;color:var(--accent);overflow:hidden;flex:none}
 .logo img{width:100%;height:100%;object-fit:cover}
@@ -353,3 +353,14 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .addr-add span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-fg);font-size:18px;line-height:1}
 .addr-add+small{display:block;margin-top:6px}
 .addr-link{background:none;border:0;padding:6px 0 0;color:var(--muted);font-size:13px;text-decoration:underline;text-align:left}
+.meta b.st-open,.meta b.st-closed{display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:3px 10px}
+.meta b.st-open{background:#16a34a}
+.meta b.st-closed{background:#dc2626}
+.meta b .dot{width:7px;height:7px;border-radius:50%;background:#fff;display:inline-block}
+.meta b.st-open .dot{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.meta b.st-open .dot{animation:none}}
+.eta{display:flex;align-items:center;gap:6px}
+.eta .clock{flex:none}
+.eta-open{color:#22c55e}
+.store[data-header="center"] .eta{justify-content:center}

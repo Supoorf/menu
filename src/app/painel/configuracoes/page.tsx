@@ -55,7 +55,7 @@ export default async function Configuracoes() {
       {store && (
         <section className="card">
           <h2>Taxa de entrega por bairro</h2>
-          <p className="muted" style={{ marginTop: 0 }}>Se você cadastrar bairros, o cliente escolhe o dele e a taxa entra no total. Sem bairros, a entrega não tem taxa.</p>
+          <p className="muted" style={{ marginTop: 0 }}>Se você cadastrar bairros, o cliente escolhe o dele e a taxa entra no total. Sem bairros, vale a taxa única de entrega acima.</p>
           <ActionForm action={addZone} submit="Adicionar bairro" reset>
             <div className="inline">
               <div className="field" style={{ flex: 2 }}><input name="name" placeholder="Bairro" aria-label="Bairro" /></div>
