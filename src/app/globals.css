@@ -208,3 +208,38 @@ details.edit>summary::-webkit-details-marker{display:none}
 .swatch.custom{background:conic-gradient(red,yellow,lime,aqua,blue,magenta,red);position:relative;overflow:hidden}
 .swatch.custom input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .preview{margin:14px 0}
+
+/* ===== Visual do produto (login, painel, admin): preto + vinho, como o Spoor ===== */
+.app-theme{--bg:#000;--surface:#130406;--fg:#ece4e6;--muted:#b49ca1;--line:#2a0e13;--accent:#9c162c;--accent-fg:#fff;--accent-soft:#2a0a10;--link:#ff8a97;--ok:#1fae5b;color-scheme:dark;background:var(--bg);color:var(--fg);min-height:100dvh}
+body:has(.app-theme){background:#000;padding-bottom:0}
+.app-theme .card,.app-theme .kpi{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(163,21,42,.2)}
+.app-theme .auth-switch button,.app-theme .pw-toggle,.app-theme .side-nav a[aria-current="page"],.app-theme .chip b,.app-theme a{color:var(--link)}
+.app-theme .btn:not(.ghost):not(.danger){background:var(--accent);color:#fff}
+.app-theme .btn:not(.ghost):not(.danger):hover{background:#b01a33}
+.app-theme .ok{color:#5ee59a}
+.app-theme input:focus,.app-theme textarea:focus,.app-theme select:focus{border-color:#a3152a;outline:none;box-shadow:0 0 0 3px rgba(163,21,42,.35)}
+.wm{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:22px;text-align:center}
+.wm-name{font-family:Cinzel,"Times New Roman",serif;font-weight:600;font-size:26px;letter-spacing:.35em;text-transform:uppercase;margin:0;color:#fff}
+.wm-name span{padding-left:.35em}
+.wm-sub{display:flex;flex-direction:column;align-items:center;gap:7px}
+.wm-sub i{width:40px;height:1px;background:#7a0f1c}
+.wm-sub p{margin:0;padding-left:.3em;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#a3a3a3}
+.auth{display:grid;place-items:center;padding:28px 16px;background:radial-gradient(900px 500px at 50% -10%,#2a0a10 0%,#000 65%)!important}
+.auth-wrap{width:100%;max-width:400px}
+.auth-card{background:rgba(0,0,0,.75);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:24px;backdrop-filter:blur(8px)}
+.auth-label{text-align:center;font-size:12px;letter-spacing:.25em;text-transform:uppercase;color:#8a8a8a;margin:0 0 16px}
+.auth-card h2{display:none}
+.auth-sub{text-align:center}
+.side-brand{display:flex;align-items:center;gap:10px}
+.side-brand span{font-family:Cinzel,serif;letter-spacing:.25em;text-transform:uppercase;color:#fff;font-size:16px;display:flex;flex-direction:column;line-height:1.1}
+.side-brand small{font-family:var(--font-body);letter-spacing:.3em;font-size:9px;color:#a3a3a3;margin-top:3px}
+.side{background:#0a0204}
+.adm-brand{display:inline-flex;align-items:center;gap:10px;margin-right:8px;font-family:Cinzel,serif;letter-spacing:.2em;text-transform:uppercase;font-size:16px}
+.admin-page .btn.ghost[aria-current="page"]{border-color:#a3152a}
+.matrix-rain{position:fixed;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none;z-index:0;mask-image:radial-gradient(ellipse at center,transparent 25%,#000 85%);-webkit-mask-image:radial-gradient(ellipse at center,transparent 25%,#000 85%)}
+.auth-wrap{position:relative;z-index:1}
+.matrix-list{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:#c9aeb3}
+.matrix-list li{display:flex;gap:10px;align-items:center;min-height:20px}
+.matrix-list li::before{content:">";color:#ff8a97}
+@media(prefers-reduced-motion:reduce){.matrix-rain{display:none}}
+.auth.app-theme{grid-template-columns:1fr!important;place-items:center}

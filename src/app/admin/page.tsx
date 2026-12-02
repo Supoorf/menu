@@ -27,7 +27,7 @@ export default async function Admin() {
   const sum = (k: keyof Row) => stores.reduce((s, x) => s + Number(x[k]), 0);
   const open = reports.filter((x) => !x.resolved);
   return (
-    <main className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
+    <main className="app-theme admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
       <AdminNav current="lojas" />
       <div className="kpis">
         <div className="kpi"><small>Lojas</small><strong>{stores.length}</strong></div>
@@ -91,6 +91,6 @@ export default async function Admin() {
         ))}
         {!reports.length && <p className="muted">Nenhum aviso.</p>}
       </section>
-    </main>
+    </div></main>
   );
 }

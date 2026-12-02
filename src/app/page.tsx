@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
+import { Wordmark } from "@/components/wordmark";
 import { foreignHost, subdomainOf } from "@/lib/domain";
 import { supabase } from "@/lib/supabase";
 import StorePage, { generateMetadata as storeMetadata } from "./[slug]/page";
@@ -28,9 +29,9 @@ export default async function Home() {
   const sub = await slugOfRequest();
   if (sub) return <StorePage params={Promise.resolve({ slug: sub })} />;
   return (
-    <main className="center">
+    <main className="center app-theme">
       <div className="card" style={{ textAlign: "center" }}>
-        <h1 style={{ fontFamily: "var(--font-display)", marginTop: 0 }}>Cardápio Digital</h1>
+        <Wordmark tagline="Cardápio digital" />
         <p style={{ color: "var(--muted)" }}>Monte o cardápio da sua loja, compartilhe o link e receba os pedidos pelo WhatsApp.</p>
         <Link className="btn" href="/entrar">Criar meu cardápio</Link>
       </div>

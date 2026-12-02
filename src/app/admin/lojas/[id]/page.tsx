@@ -33,7 +33,7 @@ export default async function Loja({ params }: { params: Promise<{ id: string }>
   if (!d?.store) notFound();
   const b = d.billing;
   return (
-    <main className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
+    <main className="app-theme admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
       <AdminNav current="lojas" />
       <p><Link href="/admin">← Todas as lojas</Link></p>
       <h1 style={{ fontFamily: "var(--font-display)", marginBottom: 4 }}>{d.store.name}</h1>
@@ -71,6 +71,6 @@ export default async function Loja({ params }: { params: Promise<{ id: string }>
           {d.customers.map((c, i) => <div key={i} style={{ padding: "6px 0", borderTop: "1px solid var(--line)" }}>{c.name} <span className="muted">· {c.phone}</span></div>)}
           {!d.customers.length && <p className="muted">Nenhum cliente.</p>}</section>
       </div>
-    </main>
+    </div></main>
   );
 }

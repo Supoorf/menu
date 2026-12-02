@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { requireStore } from "@/lib/store";
 import { sair } from "../entrar/actions";
 import Nav from "./nav";
+import { BRAND } from "@/lib/brand";
+import { LogoTrail } from "@/components/logo-trail";
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
   const { sb, store } = await requireStore(true);
@@ -11,9 +13,9 @@ export default async function PainelLayout({ children }: { children: React.React
   const b = (bill as { plan: string; paid_until: string | null }[] | null)?.[0];
   const days = b?.paid_until ? Math.ceil((new Date(`${b.paid_until}T23:59:59-03:00`).getTime() - Date.now()) / 86400_000) : null;
   return (
-    <div className="shell">
+    <div className="shell app-theme">
       <aside className="side">
-        <div className="side-brand">Cardápio<span>.</span></div>
+        <div className="side-brand"><LogoTrail size={30} /><span>{BRAND.name}<small>{BRAND.product}</small></span></div>
         <Nav />
         <div className="side-foot">
           {store && <Link className="btn ghost" href={`/${store.slug}`} target="_blank">Ver cardápio</Link>}

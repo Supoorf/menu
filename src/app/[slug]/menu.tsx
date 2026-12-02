@@ -264,7 +264,7 @@ function Footer({ store }: { store: PublicStore }) {
     <footer className="foot">
       <a href="#" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Início de {store.name}</a>
       <button type="button" className="rep" onClick={() => { setOpen(true); setState("idle"); }}>Reportar algo</button>
-      <a className="create" href="https://menu.getspoor.tech/entrar" target="_blank" rel="noopener">Crie seu cardápio digital</a>
+      <a className="create" href="https://menu.getspoor.tech/entrar" target="_blank" rel="noopener">Feito com Spoor Menu · crie o seu cardápio</a>
       {open && (
         <div className="sheet" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <div className="panel" role="dialog" aria-label="Reportar algo">
