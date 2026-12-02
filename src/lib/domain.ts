@@ -1,4 +1,4 @@
-// Subdomínio por loja: feijoada.getspoor.tech -> /feijoada
+// Subdomínio por loja: nome.getspoor.tech -> /nome
 export const ROOT_DOMAIN = process.env.ROOT_DOMAIN || "getspoor.tech";
 export const RESERVED = new Set(["app", "www", "menu", "api", "admin", "mail", "smtp", "ftp", "painel", "entrar", "sair", "static", "assets", "cdn", "dev", "staging", "test", "suporte", "ajuda", "blog", "status"]);
 
