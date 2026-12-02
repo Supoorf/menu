@@ -13,7 +13,7 @@ export default async function PainelLayout({ children }: { children: React.React
   const b = (bill as { plan: string; paid_until: string | null }[] | null)?.[0];
   const days = b?.paid_until ? Math.ceil((new Date(`${b.paid_until}T23:59:59-03:00`).getTime() - Date.now()) / 86400_000) : null;
   return (
-    <div className="shell app-theme app-light">
+    <div className="shell app-theme">
       <aside className="side">
         <div className="side-brand"><LogoMark size={30} /><span>{BRAND.name}<small>{BRAND.product}</small></span></div>
         <Nav />

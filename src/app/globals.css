@@ -243,25 +243,3 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .matrix-list li::before{content:">";color:#ff8a97}
 @media(prefers-reduced-motion:reduce){.matrix-rain{display:none}}
 .auth.app-theme{grid-template-columns:1fr!important;place-items:center}
-
-/* ===== Painel e administração em tema claro (o login segue escuro) ===== */
-.app-theme.app-light{--bg:#f6f3f3;--surface:#ffffff;--fg:#1b1416;--muted:#6b5f62;--line:#e6dde0;--accent:#861326;--accent-fg:#fff;--accent-soft:#f7e6e9;--link:#861326;--ok:#15803d;color-scheme:light}
-body:has(.app-light){background:#f6f3f3}
-.app-light .card,.app-light .kpi{background:var(--surface);box-shadow:0 1px 2px rgba(27,20,22,.06);border:1px solid var(--line)}
-.app-light .ok{color:#15803d}
-.app-light .err{color:#b42318}
-.app-light .btn:not(.ghost):not(.danger):hover{background:#a3152a}
-.app-light .btn.ghost{background:#fff;color:var(--fg);border:1px solid var(--line)}
-.app-light .btn.ghost:hover{background:#faf6f6}
-.app-light input:focus,.app-light textarea:focus,.app-light select:focus{border-color:#861326;box-shadow:0 0 0 3px rgba(134,19,38,.18)}
-.app-light .side{background:#fff}
-.app-light .side-brand span{color:var(--fg)}
-.app-light .side-brand small{color:var(--muted)}
-.app-light .side-nav a{color:var(--muted)}
-.app-light .side-nav a:hover{background:#faf4f5}
-.app-light .side-nav a[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
-.app-light .adm-brand{color:var(--fg)}
-.app-light .table th{color:var(--muted)}
-.app-light .switch.on span{background:#fff}
-.app-light .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
-.app-light a{color:var(--link)}

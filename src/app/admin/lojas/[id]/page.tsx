@@ -33,7 +33,7 @@ export default async function Loja({ params }: { params: Promise<{ id: string }>
   if (!d?.store) notFound();
   const b = d.billing;
   return (
-    <main className="app-theme app-light admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
+    <main className="app-theme admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
       <AdminNav current="lojas" />
       <p><Link href="/admin">← Todas as lojas</Link></p>
       <h1 style={{ fontFamily: "var(--font-display)", marginBottom: 4 }}>{d.store.name}</h1>
