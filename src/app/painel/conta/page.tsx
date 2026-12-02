@@ -1,12 +1,30 @@
 import { requireStore } from "@/lib/store";
 import { ActionForm } from "../action-form";
 import { changePassword, reportToAdmin } from "../actions";
+import { payPlan } from "../pagar";
+import { money } from "@/lib/format";
 
-export default async function Conta() {
-  const { user } = await requireStore();
+export default async function Conta({ searchParams }: { searchParams: Promise<{ pago?: string }> }) {
+  const sp = await searchParams;
+  const { user, sb, store } = await requireStore();
+  const { data: chk } = store ? await sb.rpc("my_checkout") : { data: null };
+  const plan = ((chk ?? []) as { plan: string; price: number; paid_until: string | null }[])[0];
+  const due = plan?.paid_until ? new Date(`${plan.paid_until}T12:00:00-03:00`).toLocaleDateString("pt-BR") : null;
   return (
     <>
       <h1>Conta e suporte</h1>
+      {plan && (
+        <section className="card" style={{ marginBottom: 16 }}>
+          <h2 style={{ marginTop: 0 }}>Meu plano</h2>
+          {sp.pago && <p className="ok" role="status">Recebemos o seu retorno do pagamento. Assim que o Mercado Pago confirmar, o vencimento atualiza sozinho.</p>}
+          <p className="muted">Plano {plan.plan}{Number(plan.price) > 0 ? ` · ${money(Number(plan.price))} por mês` : ""} · {due ? `pago até ${due}` : "sem vencimento"}</p>
+          {Number(plan.price) > 0 && (
+            <ActionForm action={payPlan} submit="Pagar 1 mês com Pix ou cartão">
+              <p className="muted" style={{ margin: 0 }}>Você paga no Mercado Pago e o vencimento é atualizado automaticamente.</p>
+            </ActionForm>
+          )}
+        </section>
+      )}
       <section className="card">
         <h2 style={{ marginTop: 0 }}>Alterar senha</h2>
         <p className="muted">Conta: {user.email}</p>
