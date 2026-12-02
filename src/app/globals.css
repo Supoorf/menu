@@ -210,9 +210,9 @@ details.edit>summary::-webkit-details-marker{display:none}
 .preview{margin:14px 0}
 
 /* ===== Visual do produto (login, painel, admin): preto + vinho, como o Spoor ===== */
-.app-theme{--bg:#000;--surface:#130406;--fg:#ece4e6;--muted:#b49ca1;--line:#2a0e13;--accent:#9c162c;--accent-fg:#fff;--accent-soft:#2a0a10;--link:#ff8a97;--ok:#1fae5b;color-scheme:dark;background:var(--bg);color:var(--fg);min-height:100dvh}
+.app-theme{--bg:#000;--surface:#121012;--fg:#f2ecee;--muted:#b9a9ad;--line:#2f2327;--accent:#a3152a;--accent-fg:#fff;--accent-soft:#2c0d14;--link:#ff8a97;--ok:#1fae5b;color-scheme:dark;background:var(--bg);color:var(--fg);min-height:100dvh}
 body:has(.app-theme){background:#000;padding-bottom:0}
-.app-theme .card,.app-theme .kpi{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(163,21,42,.2)}
+.app-theme .card,.app-theme .kpi{background:var(--surface);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
 .app-theme .auth-switch button,.app-theme .pw-toggle,.app-theme .side-nav a[aria-current="page"],.app-theme .chip b,.app-theme a{color:var(--link)}
 .app-theme .btn:not(.ghost):not(.danger){background:var(--accent);color:#fff}
 .app-theme .btn:not(.ghost):not(.danger):hover{background:#b01a33}
@@ -233,7 +233,7 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .side-brand{display:flex;align-items:center;gap:10px}
 .side-brand span{font-family:Cinzel,serif;letter-spacing:.25em;text-transform:uppercase;color:#fff;font-size:16px;display:flex;flex-direction:column;line-height:1.1}
 .side-brand small{font-family:var(--font-body);letter-spacing:.3em;font-size:9px;color:#a3a3a3;margin-top:3px}
-.side{background:#0a0204}
+.side{background:#0b090b}
 .adm-brand{display:inline-flex;align-items:center;gap:10px;margin-right:8px;font-family:Cinzel,serif;letter-spacing:.2em;text-transform:uppercase;font-size:16px}
 .admin-page .btn.ghost[aria-current="page"]{border-color:#a3152a}
 .matrix-rain{position:fixed;inset:0;width:100%;height:100%;opacity:.28;pointer-events:none;z-index:0;mask-image:radial-gradient(ellipse at center,transparent 25%,#000 85%);-webkit-mask-image:radial-gradient(ellipse at center,transparent 25%,#000 85%)}
