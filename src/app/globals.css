@@ -285,7 +285,7 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .store[data-layout="compact"] .add,.store[data-layout="compact"] .item .qty{position:static;flex:none}
 .store[data-layout="compact"] .add{width:36px;height:36px;font-size:20px}
 /* seletor de layout no painel */
-.layout-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.layout-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
 .layout-pick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);color:var(--fg)}
 .layout-pick button svg{color:var(--muted);margin-bottom:4px}
 .layout-pick button small{color:var(--muted);font-size:12px}
@@ -329,3 +329,4 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .seg-one{padding:8px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--fg);font-size:13px}
 .seg-one[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--link)}
 .store[data-add="circle"] .add{border-radius:50%}
+.store[data-layout="grid"] .add,.store[data-layout="large"] .add{right:10px;bottom:10px}
