@@ -31,6 +31,7 @@ export default function Entrar() {
     <main className="auth app-theme">
       <MatrixRain />
       <div className="auth-wrap">
+        <div className="auth-main">
         <Wordmark tagline="Cardápio digital" />
         <section className="auth-form">
           {forgot ? (
@@ -70,6 +71,7 @@ export default function Entrar() {
           )}
         </section>
         <MatrixList items={perks} />
+        </div>
         <section className="auth-info" aria-label="Como funciona">
           <h2>Tudo para vender pelo link</h2>
           <ol className="auth-steps">{steps.map(([n, t, d]) => <li key={n}><b>{n}</b><span><strong>{t}</strong><small>{d}</small></span></li>)}</ol>

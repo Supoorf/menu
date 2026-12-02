@@ -388,3 +388,17 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .auth-features h3,.auth-steps strong,.auth-info h2{color:#fff}
 .matrix-list{color:#fff}
 .matrix-list li::before{color:#ff8a97}
+
+/* página de entrada: no computador as informações ficam ao lado; no celular só o formulário */
+.auth-info{display:none}
+@media(min-width:1000px){
+  .auth.app-theme{align-items:center}
+  .auth-wrap{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:56px;align-items:center}
+  .auth-main{grid-column:2;grid-row:1}
+  .auth-info{display:block;grid-column:1;grid-row:1;margin:0;padding:0;border:0}
+  .auth-info h2{text-align:left;font-size:17px;margin-bottom:20px}
+  .auth-steps{grid-template-columns:1fr;gap:8px;margin-bottom:18px}
+  .auth-features{grid-template-columns:1fr 1fr}
+  .auth-foot{text-align:left}
+  .auth-features article:last-child{grid-column:1/-1}
+}
