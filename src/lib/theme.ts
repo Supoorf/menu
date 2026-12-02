@@ -1,16 +1,32 @@
 // Aparência por loja: modo, cor de destaque e fonte dos títulos.
-export type Theme = { mode?: "dark" | "light" | "auto"; accent?: string; font?: "modern" | "classic" | "clean" };
+export type Theme = { mode?: "dark" | "light" | "auto"; accent?: string; font?: FontKey; panel?: string };
 
 export const PRESETS: { name: string; color: string }[] = [
   { name: "Amarelo", color: "#ffc800" }, { name: "Laranja", color: "#ff7a1a" }, { name: "Vermelho", color: "#e5383b" },
   { name: "Vinho", color: "#a3152a" }, { name: "Rosa", color: "#ec4899" }, { name: "Roxo", color: "#8b5cf6" },
   { name: "Azul", color: "#3b82f6" }, { name: "Verde", color: "#22c55e" },
 ];
-export const FONTS: Record<NonNullable<Theme["font"]>, { label: string; stack: string }> = {
+export type FontKey = "modern" | "classic" | "clean" | "playfair" | "dmserif" | "oswald" | "bebas" | "poppins" | "montserrat" | "lobster" | "pacifico";
+/** google: parâmetro "family" do Google Fonts (vazio = já carregada ou do sistema). */
+export const FONTS: Record<FontKey, { label: string; stack: string; google?: string }> = {
   modern: { label: "Moderna", stack: '"Bricolage Grotesque","Inter",system-ui,sans-serif' },
-  classic: { label: "Clássica", stack: 'Georgia,"Times New Roman",serif' },
   clean: { label: "Limpa", stack: '"Inter",system-ui,sans-serif' },
+  classic: { label: "Clássica", stack: 'Georgia,"Times New Roman",serif' },
+  playfair: { label: "Elegante", stack: '"Playfair Display",Georgia,serif', google: "Playfair+Display:wght@600;700" },
+  dmserif: { label: "Editorial", stack: '"DM Serif Display",Georgia,serif', google: "DM+Serif+Display" },
+  oswald: { label: "Condensada", stack: '"Oswald","Arial Narrow",sans-serif', google: "Oswald:wght@500;700" },
+  bebas: { label: "Impacto", stack: '"Bebas Neue",Impact,sans-serif', google: "Bebas+Neue" },
+  poppins: { label: "Geométrica", stack: '"Poppins",system-ui,sans-serif', google: "Poppins:wght@600;700" },
+  montserrat: { label: "Urbana", stack: '"Montserrat",system-ui,sans-serif', google: "Montserrat:wght@600;700" },
+  lobster: { label: "Divertida", stack: '"Lobster",cursive', google: "Lobster" },
+  pacifico: { label: "Manuscrita", stack: '"Pacifico",cursive', google: "Pacifico" },
 };
+export const FONT_KEYS = Object.keys(FONTS) as FontKey[];
+/** Endereço do Google Fonts para as fontes pedidas (ou null se nenhuma precisa de download). */
+export function fontsHref(keys: FontKey[]): string | null {
+  const fam = keys.map((k) => FONTS[k].google).filter(Boolean);
+  return fam.length ? `https://fonts.googleapis.com/css2?${fam.map((f) => `family=${f}`).join("&")}&display=swap` : null;
+}
 export const HEX = /^#[0-9a-f]{6}$/i;
 
 export function readTheme(raw: unknown): Theme {
@@ -18,7 +34,8 @@ export function readTheme(raw: unknown): Theme {
   return {
     mode: t.mode === "dark" || t.mode === "light" || t.mode === "auto" ? t.mode : "auto",
     accent: typeof t.accent === "string" && HEX.test(t.accent) ? t.accent.toLowerCase() : undefined,
-    font: t.font === "classic" || t.font === "clean" || t.font === "modern" ? t.font : "modern",
+    panel: typeof t.panel === "string" && HEX.test(t.panel) ? t.panel.toLowerCase() : undefined,
+    font: typeof t.font === "string" && t.font in FONTS ? (t.font as FontKey) : "modern",
   };
 }
 /** Preto ou branco, o que ler melhor em cima da cor de destaque. */
@@ -42,4 +59,11 @@ export function themeVars(t: Theme): string {
 export function themeCss(t: Theme): string {
   const v = themeVars(t);
   return v ? `:root:root:root{${v}}` : "";
+}
+
+export const DEFAULT_PANEL = "#a3152a";
+/** Variáveis do painel do lojista a partir da cor escolhida (cor de ação, texto de destaque legível no preto e fundo suave). */
+export function panelVars(color?: string): Record<string, string> {
+  const c = color && HEX.test(color) ? color : DEFAULT_PANEL;
+  return { "--accent": c, "--accent-fg": onColor(c), "--accent-soft": `color-mix(in srgb, ${c} 20%, #000)`, "--link": `color-mix(in srgb, ${c} 55%, #fff)` };
 }

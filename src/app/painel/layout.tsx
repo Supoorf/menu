@@ -4,6 +4,7 @@ import { requireStore } from "@/lib/store";
 import { sair } from "../entrar/actions";
 import Nav from "./nav";
 import { BRAND } from "@/lib/brand";
+import { panelVars, readTheme } from "@/lib/theme";
 import { LogoMark } from "@/components/logo-mark";
 
 export default async function PainelLayout({ children }: { children: React.ReactNode }) {
@@ -13,7 +14,7 @@ export default async function PainelLayout({ children }: { children: React.React
   const b = (bill as { plan: string; paid_until: string | null }[] | null)?.[0];
   const days = b?.paid_until ? Math.ceil((new Date(`${b.paid_until}T23:59:59-03:00`).getTime() - Date.now()) / 86400_000) : null;
   return (
-    <div className="shell app-theme">
+    <div className="shell app-theme" style={panelVars(readTheme(store?.theme).panel) as React.CSSProperties}>
       <aside className="side">
         <div className="side-brand"><LogoMark size={30} /><span>{BRAND.name}<small>{BRAND.product}</small></span></div>
         <Nav />

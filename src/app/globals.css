@@ -200,6 +200,7 @@ details.edit>summary::-webkit-details-marker{display:none}
 .foot .create{color:var(--muted)}
 .foot .create:hover{color:var(--accent)}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{font-size:15px}
 .seg button{background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:9px 14px}
 .seg button[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .swatches{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -243,3 +244,6 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .matrix-list li::before{content:">";color:#ff8a97}
 @media(prefers-reduced-motion:reduce){.matrix-rain{display:none}}
 .auth.app-theme{grid-template-columns:1fr!important;place-items:center}
+.app-theme .seg button[aria-pressed="true"]{color:var(--link);background:var(--accent-soft);border-color:var(--accent)}
+.app-theme .chip[aria-current="true"]{color:var(--accent-fg)}
+.app-theme .swatch[aria-pressed="true"]{border-color:#fff}

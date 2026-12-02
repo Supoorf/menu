@@ -1,6 +1,6 @@
 "use client";
-import { useState } from "react";
-import { FONTS, PRESETS, onColor, themeVars, type Theme } from "@/lib/theme";
+import { useEffect, useState } from "react";
+import { DEFAULT_PANEL, FONT_KEYS, FONTS, PRESETS, onColor, panelVars, themeVars, type Theme } from "@/lib/theme";
 import { ActionForm } from "../action-form";
 import { saveTheme } from "../actions";
 
@@ -8,11 +8,17 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
   const [mode, setMode] = useState(initial.mode ?? "auto");
   const [accent, setAccent] = useState(initial.accent ?? PRESETS[0].color);
   const [font, setFont] = useState(initial.font ?? "modern");
+  const [panel, setPanel] = useState(initial.panel ?? DEFAULT_PANEL);
+  // Prévia ao vivo: aplica a cor do painel na tela enquanto o lojista escolhe.
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>(".app-theme");
+    if (el) for (const [k, v] of Object.entries(panelVars(panel))) el.style.setProperty(k, v);
+  }, [panel]);
   // O modo automático no preview usa o escuro; na loja segue o aparelho do cliente.
   const vars = themeVars({ mode: mode === "auto" ? "dark" : mode, accent, font });
   return (
     <ActionForm action={saveTheme} submit="Salvar aparência">
-      <input type="hidden" name="mode" value={mode} /><input type="hidden" name="accent" value={accent} /><input type="hidden" name="font" value={font} />
+      <input type="hidden" name="mode" value={mode} /><input type="hidden" name="accent" value={accent} /><input type="hidden" name="font" value={font} /><input type="hidden" name="panel" value={panel} />
       <div className="field"><label>Modo</label>
         <div className="seg">{([["dark", "Escuro"], ["light", "Claro"], ["auto", "Automático"]] as const).map(([v, l]) => <button type="button" key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}</div></div>
       <div className="field"><label>Cor de destaque</label>
@@ -21,7 +27,12 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
           <label className="swatch custom" title="Outra cor"><input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} aria-label="Escolher outra cor" /></label>
         </div></div>
       <div className="field"><label>Fonte dos títulos</label>
-        <div className="seg">{(Object.keys(FONTS) as (keyof typeof FONTS)[]).map((k) => <button type="button" key={k} aria-pressed={font === k} style={{ fontFamily: FONTS[k].stack }} onClick={() => setFont(k)}>{FONTS[k].label}</button>)}</div></div>
+        <div className="seg">{FONT_KEYS.map((k) => <button type="button" key={k} aria-pressed={font === k} style={{ fontFamily: FONTS[k].stack }} onClick={() => setFont(k)}>{FONTS[k].label}</button>)}</div></div>
+      <div className="field"><label>Cor do painel (só você vê)</label>
+        <div className="swatches">
+          {PRESETS.concat([{ name: "Vinho", color: DEFAULT_PANEL }]).filter((p, i, a) => a.findIndex((x) => x.color === p.color) === i).map((p) => <button type="button" key={p.color} className="swatch" style={{ background: p.color }} aria-label={p.name} aria-pressed={panel === p.color} title={p.name} onClick={() => setPanel(p.color)} />)}
+          <label className="swatch custom" title="Outra cor"><input type="color" value={panel} onChange={(e) => setPanel(e.target.value)} aria-label="Escolher outra cor do painel" /></label>
+        </div></div>
       <div className="preview">
         <PreviewBox vars={vars} name={name} accent={accent} />
       </div>
