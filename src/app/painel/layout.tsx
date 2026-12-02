@@ -30,7 +30,7 @@ export default async function PainelLayout({ children }: { children: React.React
       <main className="content">
         <header className="content-top"><strong>{store?.name ?? "Nova loja"}</strong>{store && <span className="muted">{store.slug}.getspoor.tech</span>}</header>
         {typeof notice === "string" && notice && <p className="notice" role="status">{notice}</p>}
-        {days !== null && days <= 5 && <p className={days < 0 ? "err" : "ok"} role="status" style={{ marginBottom: 12 }}><Link href="/painel/conta" style={{ float: "right", fontWeight: 700 }}>Pagar agora</Link>{days < 0 ? "Seu plano venceu e o cardápio está fora do ar para os clientes. Pague em Conta e suporte para voltar ao ar." : `Seu plano vence em ${days <= 0 ? "hoje" : `${days} dia${days > 1 ? "s" : ""}`}.`}</p>}
+        {days !== null && days <= 5 && <p className={days < 0 ? "err" : "ok"} role="status" style={{ marginBottom: 12 }}>{process.env.MP_ACCESS_TOKEN && <Link href="/painel/conta" style={{ float: "right", fontWeight: 700 }}>Pagar agora</Link>}{days < 0 ? "Seu plano venceu e o cardápio está fora do ar para os clientes. Fale com o suporte em Conta e suporte para voltar ao ar." : `Seu plano vence em ${days <= 0 ? "hoje" : `${days} dia${days > 1 ? "s" : ""}`}.`}</p>}
         {children}
       </main>
     </div>

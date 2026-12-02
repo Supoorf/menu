@@ -18,11 +18,12 @@ export default async function Conta({ searchParams }: { searchParams: Promise<{ 
           <h2 style={{ marginTop: 0 }}>Meu plano</h2>
           {sp.pago && <p className="ok" role="status">Recebemos o seu retorno do pagamento. Assim que o Mercado Pago confirmar, o vencimento atualiza sozinho.</p>}
           <p className="muted">Plano {plan.plan}{Number(plan.price) > 0 ? ` · ${money(Number(plan.price))} por mês` : ""} · {due ? `pago até ${due}` : "sem vencimento"}</p>
-          {Number(plan.price) > 0 && (
+          {Number(plan.price) > 0 && process.env.MP_ACCESS_TOKEN && (
             <ActionForm action={payPlan} submit="Pagar 1 mês com Pix ou cartão">
               <p className="muted" style={{ margin: 0 }}>Você paga no Mercado Pago e o vencimento é atualizado automaticamente.</p>
             </ActionForm>
           )}
+          {!process.env.MP_ACCESS_TOKEN && <p className="muted" style={{ marginBottom: 0 }}>Para pagar ou renovar, fale com o suporte pelo formulário abaixo.</p>}
         </section>
       )}
       <section className="card">
