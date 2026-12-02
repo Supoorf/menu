@@ -1,0 +1,2 @@
+-- Aplicada via MCP: admin_sales(p_days) (totais, por dia, por loja, produtos mais vendidos, pedidos recentes, lojas paradas)
+-- e admin_orders_export(p_days) (planilha CSV). Ambas só para administradores.
