@@ -33,6 +33,14 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
         <p className="muted" style={{ margin: "0 0 8px", fontSize: 13 }}>Toque no tipo do seu negócio. Já ajustamos cores, fonte e layout. Depois dá para mudar o que quiser.</p>
         <div className="model-pick">{MODELS.map((m) => <button type="button" key={m.name} aria-pressed={model === m.name} onClick={() => apply(m)}>{m.name}</button>)}</div></div>
       <div className="preview"><PreviewBox vars={vars} name={name} accent={accent} layout={layout} header={header} corners={corners} /></div>
+      <details className="adv"><summary>Fonte dos títulos <span className="muted" style={{ fontWeight: 400, fontFamily: FONTS[font].stack }}>· {FONTS[font].label}</span></summary>
+        {FONT_GROUPS.map((g) => (
+          <div key={g.title} style={{ marginBottom: 10 }}>
+            <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}><b>{g.title}</b> · {g.hint}</p>
+            <div className="seg">{g.keys.map((k) => <button type="button" key={k} aria-pressed={font === k} style={{ fontFamily: FONTS[k].stack, fontSize: 17 }} onClick={() => setFont(k)}>{FONTS[k].label}</button>)}</div>
+          </div>
+        ))}
+      </details>
       <details className="adv"><summary>Personalizar (opcional)</summary>
       <div className="field"><label>Modo</label>
         <div className="seg">{([["dark", "Escuro"], ["light", "Claro"], ["auto", "Automático"]] as const).map(([v, l]) => <button type="button" key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}</div></div>
@@ -49,15 +57,7 @@ export function ThemeForm({ initial, name }: { initial: Theme; name: string }) {
           {PRESETS.map((p) => <button type="button" key={p.color} className="swatch" style={{ background: p.color }} aria-label={p.name} aria-pressed={accent === p.color} title={p.name} onClick={() => setAccent(p.color)} />)}
           <label className="swatch custom" title="Outra cor"><input type="color" value={accent} onChange={(e) => setAccent(e.target.value)} aria-label="Escolher outra cor" /></label>
         </div></div>
-      <details className="adv" style={{ marginBottom: 12 }}><summary>Fonte dos títulos <span className="muted" style={{ fontWeight: 400, fontFamily: FONTS[font].stack }}>· {FONTS[font].label}</span></summary>
-        {FONT_GROUPS.map((g) => (
-          <div key={g.title} style={{ marginBottom: 10 }}>
-            <p className="muted" style={{ margin: "0 0 6px", fontSize: 12 }}><b>{g.title}</b> · {g.hint}</p>
-            <div className="seg">{g.keys.map((k) => <button type="button" key={k} aria-pressed={font === k} style={{ fontFamily: FONTS[k].stack, fontSize: 17 }} onClick={() => setFont(k)}>{FONTS[k].label}</button>)}</div>
-          </div>
-        ))}
-      </details>
-      </details>
+            </details>
     </ActionForm>
   );
 }
