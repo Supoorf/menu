@@ -371,3 +371,13 @@ body:has(.app-theme){background:#000;padding-bottom:0}
 .auth .auth-form,.auth .matrix-list{max-width:420px;margin-inline:auto}
 .auth .auth-sub,.matrix-list{color:#fff}
 .matrix-list li::before{color:#ff8a97}
+
+/* ajuda */
+.faq{display:grid;gap:8px}
+.faq details{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:0 16px}
+.faq summary{cursor:pointer;padding:14px 0;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"＋";color:var(--muted);flex:none}
+.faq details[open] summary::after{content:"－"}
+.faq details p{margin:0 0 14px;color:var(--muted);line-height:1.55}
+.faq details p b{color:var(--fg)}

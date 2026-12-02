@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/painel/relatorios", label: "Relatórios" },
   { href: "/painel/aparencia", label: "Aparência" },
   { href: "/painel/configuracoes", label: "Configurações" },
+  { href: "/painel/ajuda", label: "Ajuda" },
   { href: "/painel/conta", label: "Conta e suporte" },
 ];
 
