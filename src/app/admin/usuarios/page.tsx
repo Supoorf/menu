@@ -18,7 +18,7 @@ export default async function Usuarios() {
   const { data } = await sb.rpc("admin_users");
   const users = (data ?? []) as U[];
   return (
-    <main className="app-theme admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
+    <main className="app-theme app-light admin-page"><div className="wrap" style={{ maxWidth: 1000, paddingBlock: 28 }}>
       <AdminNav current="usuarios" />
       <section className="card" style={{ overflowX: "auto" }}>
         <h2 style={{ marginTop: 0 }}>Contas ({users.length})</h2>
