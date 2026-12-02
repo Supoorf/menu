@@ -19,7 +19,7 @@ export default function Menu({ store, categories, products, zones }: { store: Pu
   const [picking, setPicking] = useState<PublicProduct | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [open, setOpen] = useState(true);
-  const [done, setDone] = useState<(PlaceResult & { ok: true }) | null>(null);
+  const [done, setDone] = useState<(PlaceResult & { ok: true; pendingAddress?: boolean }) | null>(null);
 
   useEffect(() => { setOpen(store.accepting_orders && isOpenNow(store.hours)); }, [store.accepting_orders, store.hours]);
 
@@ -148,7 +148,7 @@ function Picker({ product, onClose, onAdd }: { product: PublicProduct; onClose: 
 
 function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }: {
   slug: string; store: PublicStore; zones: Zone[]; lines: Line[]; subtotal: number; bump: (k: string, d: number) => void; onClose: () => void;
-  onDone: (r: PlaceResult & { ok: true }) => void;
+  onDone: (r: PlaceResult & { ok: true; pendingAddress?: boolean }) => void;
 }) {
   const [f, setF] = useState({ name: "", phone: "", address: "", zone: "", pay: store.payments[0] ?? "", change: "", notes: "", coupon: "" });
   const [type, setType] = useState<"delivery" | "pickup">(store.service_types.includes("delivery") ? "delivery" : "pickup");
@@ -176,8 +176,9 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
     setErr("");
     if (f.name.trim().length < 2) return setErr("Digite o seu nome.");
     if (f.phone.replace(/\D/g, "").length < 10) return setErr("Digite seu WhatsApp com DDD.");
-    if (type === "delivery" && f.address.trim().length < 5) return setErr("Digite o endereço completo da entrega.");
-    if (type === "delivery" && zones.length && !f.zone) return setErr("Escolha o seu bairro.");
+    const hasAddr = f.address.trim().length > 0;
+    if (type === "delivery" && hasAddr && f.address.trim().length < 5) return setErr("Digite o endereço completo ou deixe em branco para combinar pelo WhatsApp.");
+    if (type === "delivery" && hasAddr && zones.length && !f.zone) return setErr("Escolha o seu bairro.");
     setBusy(true);
     try { localStorage.setItem(KEY, JSON.stringify({ name: f.name, phone: f.phone, address: f.address })); } catch { /* sem armazenamento */ }
     const r = await placeOrder(slug, {
@@ -186,7 +187,7 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
       items: lines.map((l) => ({ product_id: l.productId, qty: l.qty, notes: l.notes, options: l.options.map((o) => o.id) })),
     });
     setBusy(false);
-    if (r.ok) onDone(r); else setErr(r.error);
+    if (r.ok) onDone({ ...r, pendingAddress: type === "delivery" && !hasAddr }); else setErr(r.error);
   }
 
   return (
@@ -211,7 +212,7 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
           <>
             {zones.length > 0 && <div className="field"><label htmlFor="czone">Bairro</label>
               <select id="czone" value={f.zone} onChange={(e) => setF({ ...f, zone: e.target.value })}><option value="">Escolha seu bairro</option>{zones.map((z) => <option key={z.id} value={z.id}>{z.name} · {money(z.fee)}</option>)}</select></div>}
-            <div className="field"><label htmlFor="addr">Endereço completo</label><input id="addr" autoComplete="street-address" placeholder="Rua, número, complemento" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></div>
+            <div className="field"><label htmlFor="addr">Endereço completo (opcional)</label><input id="addr" autoComplete="street-address" placeholder="Rua, número, complemento" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /><small className="muted">Se preferir, deixe em branco e combine a entrega pelo WhatsApp.</small></div>
           </>
         )}
         {store.payments.length > 0 && <div className="field"><label htmlFor="pay">Pagamento</label>
@@ -234,8 +235,8 @@ function Checkout({ slug, store, zones, lines, subtotal, bump, onClose, onDone }
   );
 }
 
-function Done({ store, result, onClose }: { store: PublicStore; result: PlaceResult & { ok: true }; onClose: () => void }) {
-  const msg = `Olá! Acabei de fazer o pedido #${result.number} (${money(result.total)}) pelo cardápio digital.`;
+function Done({ store, result, onClose }: { store: PublicStore; result: PlaceResult & { ok: true; pendingAddress?: boolean }; onClose: () => void }) {
+  const msg = `Olá! Acabei de fazer o pedido #${result.number} (${money(result.total)}) pelo cardápio digital.${result.pendingAddress ? " Quero combinar o endereço de entrega por aqui." : ""}`;
   return (
     <div className="sheet" onClick={(e) => e.target === e.currentTarget && onClose()}>
       <div className="panel" role="dialog" aria-label="Pedido enviado" style={{ textAlign: "center" }}>

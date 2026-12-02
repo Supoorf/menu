@@ -58,7 +58,7 @@ export default async function Pedidos({ searchParams }: { searchParams: Promise<
             </div>
           </div>
           <div className="muted">{dateTime(o.created_at)} · {phoneFmt(o.customer_phone)} · {o.service_type === "delivery" ? "Entrega" : "Retirada"}</div>
-          {o.service_type === "delivery" && <div>{o.address}{o.zone_name ? ` · ${o.zone_name}` : ""}</div>}
+          {o.service_type === "delivery" && <div>{o.address || "Endereço a combinar pelo WhatsApp"}{o.zone_name ? ` · ${o.zone_name}` : ""}</div>}
           <ul>
             {o.order_items.map((i) => (
               <li key={i.id}>{i.qty}x {i.name} <span className="muted">· {money(i.unit_price * i.qty)}</span>
